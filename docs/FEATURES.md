@@ -5,7 +5,7 @@
 - Total features: **1000**
 - ID range: **MP-0001 – MP-1000**
 - Structure: 10 phases × 10 categories × 10 implementation aspects
-- Current status: **IMPLEMENTED**: 35 · **TESTED**: 9 · **PLANNED**: 955 · **IN PROGRESS**: 1
+- Current status: **IMPLEMENTED**: 36 · **TESTED**: 9 · **PLANNED**: 954 · **IN PROGRESS**: 1
 - No feature is **VERIFIED LIVE** until the configured Supabase project has been exercised with recorded evidence.
 
 ## Status rules

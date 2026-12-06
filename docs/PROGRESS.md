@@ -23,15 +23,15 @@ Last updated: 2026-12-06
 
 | Status | Count |
 | --- | ---: |
-| `PLANNED` | 955 |
+| `PLANNED` | 954 |
 | `IN PROGRESS` | 1 |
-| `IMPLEMENTED` | 35 |
+| `IMPLEMENTED` | 36 |
 | `TESTED` | 9 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **956**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **955**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
 
@@ -67,6 +67,12 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - `tools/validate-rls.mjs`: 21 static checks over three migrations, including audit RLS, append-only privileges, trigger shape and absence of sensitive payload columns
   - `OnboardingAuthorizationTest` already proves cross-owner, blank and anonymous actors are denied and non-monotonic transitions fail
   - NOT verified live: migration not applied, no live RLS denial test, no two-account realtime test, no audit retention policy
+
+- **MP-0010** — Brand and welcome experience — Automated tests and verification evidence → `IMPLEMENTED`, not tested.
+  - `docs/VERIFICATION_ONBOARDING.md`: environment (ubuntu-latest, Temurin 17, Android SDK 35, `testDebugUnitTest`), run **47697297482** created 2026-12-06T20:23:03Z, 99 JVM cases across 11 classes, success
+  - Success path mapped to `OnboardingStateValidationTest.valid input accepted`, `valid iso timestamp accepted`, `OnboardingSyncPolicyTest.synced completion keeps the completed lifecycle` and `OnboardingReconcilerTest.newer row wins`
+  - Negatives mapped to the denial, invalid-input, boundary, backend-failure, retry-cap and stale-row tests
+  - Stays `IMPLEMENTED` because the evidence index is maintained by hand and no instrumented/Compose UI or live-Supabase test exists
 
 - **MP-0006** — Brand and welcome experience — Error, loading, empty and offline states → `TESTED` / `PASSED`, not live-verified.
   - `OnboardingSyncState` + `OnboardingSyncPolicy`: `LocalOnly`, `Syncing`, `Synced`, `Queued`, `Failed` with specific messages and retry/dismiss labels
@@ -183,8 +189,8 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=35, IN PROGRESS=1, PLANNED=955, TESTED=9` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 956 not implemented; 991 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=36, IN PROGRESS=1, PLANNED=954, TESTED=9` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 955 not implemented; 991 not fully tested |
 | `node tools/validate-rls.mjs` | PASS: 21 checks over 3 migrations |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
@@ -215,12 +221,12 @@ CI:
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 956 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 955 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 
-**Next incomplete (not implemented), dependency order: `MP-0010`.**
+**Next incomplete (not implemented), dependency order: `MP-0011`.**
 
-`MP-0010` — *Brand and welcome experience — Automated tests and verification evidence* (depends on `MP-0001`–`MP-0009`).
+`MP-0011` — *Country and calling-code selection — Screen and navigation*.
 
-Next task: record the primary first-run success path, denial/invalid-input/backend-failure negatives, and evidence rows (test name, run date, environment, result) for the onboarding slice; cannot mark `VERIFIED` without a live project or device run.
+Next task: verify the country picker is reachable from the phone-entry point, renders loading/empty/success/error/permission-denied states, and preserves the selection across back navigation and deep links; needs UI or device evidence before it can advance.
