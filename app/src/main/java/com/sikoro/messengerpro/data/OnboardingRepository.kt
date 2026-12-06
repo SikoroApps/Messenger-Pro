@@ -1,27 +1,44 @@
 package com.sikoro.messengerpro.data
 
 import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.cancellation.CancellationException
 
-/** Supabase/PostgreSQL persistence for MP-0002 onboarding state; RLS remains authoritative. */
+/**
+ * Supabase/PostgreSQL persistence for MP-0002/MP-0003 onboarding state.
+ *
+ * Every call is bounded by a timeout and mapped to an actionable [OnboardingFailure].
+ * Writes use `upsert` keyed by `user_id`, so retries are idempotent and cannot create
+ * duplicate onboarding rows. RLS remains the authoritative authorization boundary.
+ */
 class OnboardingRepository {
     private val postgrest get() = SupabaseProvider.requireClient().postgrest
 
     suspend fun load(userId: String): OnboardingState? =
-        postgrest["onboarding_state"]
-            .select {
-                filter { eq("user_id", userId) }
-                limit(1)
+        OnboardingRetry.withRetry {
+            guarded {
+                postgrest["onboarding_state"]
+                    .select {
+                        filter { eq("user_id", userId) }
+                        limit(1)
+                    }
+                    .decodeSingleOrNull()
             }
-            .decodeSingleOrNull()
+        }
 
     suspend fun save(input: OnboardingStateInput): OnboardingState {
         OnboardingStateValidation.validate(input)?.let { throw IllegalArgumentException(it) }
         val safe = OnboardingStateValidation.normalize(input)
-        return postgrest["onboarding_state"]
-            .upsert(safe) {
-                select()
+        return OnboardingRetry.withRetry {
+            guarded {
+                postgrest["onboarding_state"]
+                    .upsert(safe) {
+                        select()
+                    }
+                    .decodeSingle()
             }
-            .decodeSingle()
+        }
     }
 
     suspend fun markWelcomeSeen(userId: String, entryPoint: String? = null, navigationRoute: String? = null): OnboardingState {
@@ -39,9 +56,31 @@ class OnboardingRepository {
     }
 
     suspend fun clear(userId: String) {
-        postgrest["onboarding_state"]
-            .delete {
-                filter { eq("user_id", userId) }
+        OnboardingRetry.withRetry {
+            guarded {
+                postgrest["onboarding_state"]
+                    .delete {
+                        filter { eq("user_id", userId) }
+                    }
             }
+        }
+    }
+
+    private suspend fun <T> guarded(block: suspend () -> T): T {
+        try {
+            return withTimeout(REQUEST_TIMEOUT_MS) { block() }
+        } catch (cancelled: CancellationException) {
+            // Timeouts are actionable failures; other cancellations must propagate.
+            if (cancelled is TimeoutCancellationException) {
+                throw OnboardingException(OnboardingFailures.timeout(), cancelled)
+            }
+            throw cancelled
+        } catch (throwable: Throwable) {
+            throw OnboardingException(OnboardingFailures.from(throwable), throwable)
+        }
+    }
+
+    companion object {
+        const val REQUEST_TIMEOUT_MS = 15_000L
     }
 }

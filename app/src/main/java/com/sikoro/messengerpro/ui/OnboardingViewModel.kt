@@ -4,10 +4,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sikoro.messengerpro.MessengerProApplication
+import com.sikoro.messengerpro.data.OnboardingException
 import com.sikoro.messengerpro.data.OnboardingRepository
 import com.sikoro.messengerpro.data.OnboardingState
 import com.sikoro.messengerpro.data.OnboardingStateInput
 import com.sikoro.messengerpro.data.OnboardingStateValidation
+import com.sikoro.messengerpro.data.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -67,7 +69,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                         ),
                     ).also(store::save)
                 }
-            }.onFailure { _syncError.value = it.message ?: "Onboarding state could not be synced." }
+            }.onFailure { _syncError.value = it.onboardingMessage() }
         }
     }
 
@@ -88,7 +90,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                         lifecycle = OnboardingStateValidation.LIFECYCLE_COMPLETED,
                     ),
                 ).also(store::save)
-            }.onFailure { _syncError.value = it.message ?: "Onboarding state could not be saved." }
+            }.onFailure { _syncError.value = it.onboardingMessage() }
         }
     }
 
@@ -99,9 +101,12 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
         if (userId == null) return
         viewModelScope.launch {
             runCatching { repository.clear(userId) }
-                .onFailure { _syncError.value = it.message ?: "Onboarding state could not be deleted." }
+                .onFailure { _syncError.value = it.onboardingMessage() }
         }
     }
+
+    private fun Throwable.onboardingMessage(): String =
+        (this as? OnboardingException)?.failure?.userMessage ?: toUserMessage()
 
     companion object {
         /** Local-only pseudo owner used before an authenticated user exists. */
