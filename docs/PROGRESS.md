@@ -86,7 +86,7 @@ CI:
   - `assembleDebug` ✓
   - `messenger-pro-unit-test-report` ✓
   - `messenger-pro-debug-apk` ✓ (21,243,591 bytes; `sha256:636af12cb265c8e0e06a9131ad9802a2901169ae2f151557b4db4ff2219af1bb`)
-- Final docs/catalogue-only push created later **completed/success** run **47662312164** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47662312164); code test evidence for MP-0125 remains run **47661742189**. Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
+- A docs/catalogue-only push created **completed/success** run **47662312164** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47662312164); code test evidence for MP-0125 remains run **47661742189**. Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims
 
 ## Remaining blockers
