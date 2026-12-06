@@ -24,8 +24,8 @@ class EncryptedOnboardingStateStore(context: Context) : OnboardingStateStore {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val prefs = EncryptedSharedPreferences.create(
         "messengerpro_onboarding_state",
-        context.applicationContext,
         MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC),
+        context.applicationContext,
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
     )
