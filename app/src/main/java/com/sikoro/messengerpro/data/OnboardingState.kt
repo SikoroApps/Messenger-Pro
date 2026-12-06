@@ -36,6 +36,11 @@ object OnboardingStateValidation {
     const val LIFECYCLE_COMPLETED = "completed"
     const val LIFECYCLE_DELETED = "deleted"
 
+    /** Shared local-record keys so the foreground UI and background worker agree. */
+    const val DEVICE_KEY = "device"
+    const val ROUTE_HOME = "home"
+    const val ENTRY_POINT_WELCOME = "welcome"
+
     private val ISO_TIMESTAMP = Regex("""^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$""")
 
     /** UTF-16 length -> Unicode code-point length (emoji/surrogates count once). */

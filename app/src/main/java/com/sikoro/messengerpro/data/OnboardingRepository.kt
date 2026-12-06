@@ -1,7 +1,14 @@
 package com.sikoro.messengerpro.data
 
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.realtime.PostgresAction
+import io.github.jan.supabase.realtime.channel
+import io.github.jan.supabase.realtime.decodeRecord
+import io.github.jan.supabase.realtime.postgresChangeFlow
+import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -14,6 +21,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class OnboardingRepository {
     private val postgrest get() = SupabaseProvider.requireClient().postgrest
+    private val realtime get() = SupabaseProvider.requireClient().realtime
     private val rateLimiter = OnboardingRateLimiter()
 
     suspend fun load(userId: String): OnboardingState? =
@@ -76,6 +84,35 @@ class OnboardingRepository {
             }
         }
         rateLimiter.clear(userId)
+    }
+
+    /**
+     * MP-0007: foreground realtime updates for the caller's onboarding row. RLS
+     * limits delivery to the owner. The flow is cold: collecting subscribes, and
+     * cancelling unsubscribes.
+     */
+    fun onboardingStateEvents(userId: String): Flow<OnboardingState> = channelFlow {
+        val channel = realtime.channel("onboarding_state:$userId")
+        try {
+            val changes = channel.postgresChangeFlow<PostgresAction>(schema = "public") {
+                table = "onboarding_state"
+                filter(
+                    "user_id",
+                    io.github.jan.supabase.postgrest.query.filter.FilterOperator.EQ,
+                    userId,
+                )
+            }
+            channel.subscribe()
+            changes.collect { action ->
+                when (action) {
+                    is PostgresAction.Insert -> send(action.decodeRecord<OnboardingState>())
+                    is PostgresAction.Update -> send(action.decodeRecord<OnboardingState>())
+                    else -> Unit
+                }
+            }
+        } finally {
+            runCatching { channel.unsubscribe() }
+        }
     }
 
     private suspend fun <T> guarded(block: suspend () -> T): T {

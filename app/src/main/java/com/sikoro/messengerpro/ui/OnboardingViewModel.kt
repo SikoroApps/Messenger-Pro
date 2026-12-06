@@ -4,18 +4,22 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sikoro.messengerpro.MessengerProApplication
+import com.sikoro.messengerpro.data.OnboardingBackgroundSync
 import com.sikoro.messengerpro.data.OnboardingException
 import com.sikoro.messengerpro.data.OnboardingFailure
 import com.sikoro.messengerpro.data.OnboardingFailureKind
 import com.sikoro.messengerpro.data.OnboardingFailures
+import com.sikoro.messengerpro.data.OnboardingReconciler
 import com.sikoro.messengerpro.data.OnboardingRepository
 import com.sikoro.messengerpro.data.OnboardingState
 import com.sikoro.messengerpro.data.OnboardingStateInput
 import com.sikoro.messengerpro.data.OnboardingStateValidation
 import com.sikoro.messengerpro.data.OnboardingSyncPolicy
 import com.sikoro.messengerpro.data.OnboardingSyncState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -49,12 +53,19 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
     /** Guards the sign-in merge from overwriting an in-flight completion with `active`. */
     private val completionRequested = mutableSetOf<String>()
 
+    private var realtimeJob: Job? = null
+
     init {
         viewModelScope.launch {
+            var lastOnline = networkStatus.isOnline.value
             networkStatus.isOnline.collect { online ->
+                val reconnected = online && !lastOnline
+                lastOnline = online
                 val userId = activeUserId ?: return@collect
-                if (online && pendingStore.isPending(userId)) {
-                    persistCompletion(userId)
+                when {
+                    !online -> Unit
+                    pendingStore.isPending(userId) -> persistCompletion(userId)
+                    reconnected -> onSignedIn(userId)
                 }
             }
         }
@@ -104,7 +115,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }.onSuccess {
                 pendingStore.clear(userId)
+                OnboardingBackgroundSync.cancel(app)
                 _syncState.value = OnboardingSyncState.Synced
+                startRealtime(userId)
             }.onFailure { throwable ->
                 val failure = throwable.toOnboardingFailure()
                 _syncError.value = failure.userMessage
@@ -142,6 +155,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
         store.clear(userId ?: DEVICE_KEY)
         _welcomeSeen.value = false
         _syncState.value = OnboardingSyncState.LocalOnly
+        realtimeJob?.cancel()
+        realtimeJob = null
+        OnboardingBackgroundSync.cancel(app)
         if (userId == null) return
         completionRequested.remove(userId)
         pendingStore.clear(userId)
@@ -162,7 +178,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
             runCatching { saveCompletion(userId) }
                 .onSuccess {
                     pendingStore.clear(userId)
+                    OnboardingBackgroundSync.cancel(app)
                     _syncState.value = OnboardingSyncState.Synced
+                    startRealtime(userId)
                 }
                 .onFailure { throwable ->
                     val failure = throwable.toOnboardingFailure()
@@ -209,6 +227,41 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
             ),
         )
         _syncState.value = OnboardingSyncPolicy.afterOfflineCompletion()
+        OnboardingBackgroundSync.enqueue(app, userId)
+    }
+
+    /** Foreground realtime subscription; one active job per signed-in owner. */
+    private fun startRealtime(userId: String) {
+        if (realtimeJob?.isActive == true) return
+        realtimeJob = viewModelScope.launch {
+            repository.onboardingStateEvents(userId)
+                .catch { throwable ->
+                    val failure = throwable.toOnboardingFailure()
+                    _syncError.value = failure.userMessage
+                    _syncState.value = OnboardingSyncState.Failed(failure.userMessage, retryable = true)
+                }
+                .collect { remote -> applyRemote(userId, remote) }
+        }
+    }
+
+    /**
+     * Apply a realtime/reconnect row without duplicating or regressing local state.
+     * A pending completion only clears once the server row itself is completed.
+     */
+    private fun applyRemote(userId: String, remote: OnboardingState) {
+        val current = store.load(userId)
+        val chosen = OnboardingReconciler.reconcile(current, remote) ?: return
+        if (chosen != current) store.save(chosen)
+
+        if (pendingStore.isPending(userId)) {
+            if (chosen.lifecycle == OnboardingStateValidation.LIFECYCLE_COMPLETED) {
+                pendingStore.clear(userId)
+                OnboardingBackgroundSync.cancel(app)
+                _syncState.value = OnboardingSyncState.Synced
+            }
+            return
+        }
+        _syncState.value = OnboardingSyncState.Synced
     }
 
     private fun localWelcomeSeen(): Boolean =
@@ -225,9 +278,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
 
     companion object {
         /** Local-only pseudo owner used before an authenticated user exists. */
-        const val DEVICE_KEY = "device"
-        const val ENTRY_POINT_WELCOME = "welcome"
-        const val ROUTE_HOME = "home"
+        const val DEVICE_KEY = OnboardingStateValidation.DEVICE_KEY
+        const val ENTRY_POINT_WELCOME = OnboardingStateValidation.ENTRY_POINT_WELCOME
+        const val ROUTE_HOME = OnboardingStateValidation.ROUTE_HOME
 
         private val OFFLINE_KINDS =
             setOf(OnboardingFailureKind.NETWORK, OnboardingFailureKind.TIMEOUT)
