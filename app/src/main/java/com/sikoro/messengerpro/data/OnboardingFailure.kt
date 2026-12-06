@@ -89,6 +89,12 @@ object OnboardingFailures {
         retryable = true,
     )
 
+    fun userBlocked() = OnboardingFailure(
+        OnboardingFailureKind.RATE_LIMIT,
+        "Too many invalid onboarding attempts. Wait a moment and try again.",
+        retryable = false,
+    )
+
     fun timeout() = OnboardingFailure(
         OnboardingFailureKind.TIMEOUT,
         "The onboarding request timed out. Check your connection and retry.",

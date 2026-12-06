@@ -26,6 +26,9 @@ data class OnboardingStateInput(
     @SerialName("lifecycle") val lifecycle: String = "active",
 )
 
+/** Field-specific rejection for MP-0005; no partial write happens on failure. */
+data class OnboardingValidationError(val field: String, val message: String)
+
 object OnboardingStateValidation {
     const val MAX_ENTRY_POINT = 120
     const val MAX_ROUTE = 240
@@ -33,19 +36,46 @@ object OnboardingStateValidation {
     const val LIFECYCLE_COMPLETED = "completed"
     const val LIFECYCLE_DELETED = "deleted"
 
-    fun validate(input: OnboardingStateInput): String? {
-        if (input.userId.isBlank()) return "Missing user id."
-        if (input.entryPoint != null && input.entryPoint.length > MAX_ENTRY_POINT) return "Entry point too long."
-        if (input.navigationRoute != null && input.navigationRoute.length > MAX_ROUTE) return "Navigation route too long."
-        if (input.lifecycle !in setOf(LIFECYCLE_ACTIVE, LIFECYCLE_COMPLETED, LIFECYCLE_DELETED)) return "Invalid lifecycle."
-        if (input.entryPoint?.any { it.isISOControl() } == true) return "Entry point contains control characters."
-        if (input.navigationRoute?.any { it.isISOControl() } == true) return "Navigation route contains control characters."
+    private val ISO_TIMESTAMP = Regex("""^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$""")
+
+    /** UTF-16 length -> Unicode code-point length (emoji/surrogates count once). */
+    fun codePointLength(value: String): Int = value.codePointCount(0, value.length)
+
+    fun validateDetailed(input: OnboardingStateInput): OnboardingValidationError? {
+        if (input.userId.isBlank()) {
+            return OnboardingValidationError("user_id", "Missing user id.")
+        }
+        if (input.entryPoint != null) {
+            if (codePointLength(input.entryPoint) > MAX_ENTRY_POINT) {
+                return OnboardingValidationError("entry_point", "Entry point must be $MAX_ENTRY_POINT characters or fewer.")
+            }
+            if (input.entryPoint.any { it.isISOControl() }) {
+                return OnboardingValidationError("entry_point", "Entry point contains control characters.")
+            }
+        }
+        if (input.navigationRoute != null) {
+            if (codePointLength(input.navigationRoute) > MAX_ROUTE) {
+                return OnboardingValidationError("navigation_route", "Navigation route must be $MAX_ROUTE characters or fewer.")
+            }
+            if (input.navigationRoute.any { it.isISOControl() }) {
+                return OnboardingValidationError("navigation_route", "Navigation route contains control characters.")
+            }
+        }
+        if (input.lifecycle !in setOf(LIFECYCLE_ACTIVE, LIFECYCLE_COMPLETED, LIFECYCLE_DELETED)) {
+            return OnboardingValidationError("lifecycle", "Invalid lifecycle.")
+        }
+        if (input.welcomeSeenAt != null && !ISO_TIMESTAMP.matches(input.welcomeSeenAt)) {
+            return OnboardingValidationError("welcome_seen_at", "Welcome timestamp must be an ISO-8601 instant.")
+        }
         return null
     }
+
+    fun validate(input: OnboardingStateInput): String? = validateDetailed(input)?.message
 
     fun normalize(input: OnboardingStateInput): OnboardingStateInput = input.copy(
         userId = input.userId.trim(),
         entryPoint = input.entryPoint?.trim()?.takeIf { it.isNotEmpty() },
         navigationRoute = input.navigationRoute?.trim()?.takeIf { it.isNotEmpty() },
+        welcomeSeenAt = input.welcomeSeenAt?.trim()?.takeIf { it.isNotEmpty() },
     )
 }

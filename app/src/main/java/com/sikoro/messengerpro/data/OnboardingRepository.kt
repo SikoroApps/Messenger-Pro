@@ -14,6 +14,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class OnboardingRepository {
     private val postgrest get() = SupabaseProvider.requireClient().postgrest
+    private val rateLimiter = OnboardingRateLimiter()
 
     suspend fun load(userId: String): OnboardingState? =
         OnboardingRetry.withRetry {
@@ -28,8 +29,14 @@ class OnboardingRepository {
         }
 
     suspend fun save(input: OnboardingStateInput): OnboardingState {
-        OnboardingStateValidation.validate(input)?.let { throw IllegalArgumentException(it) }
         val safe = OnboardingStateValidation.normalize(input)
+        if (rateLimiter.isBlocked(safe.userId)) {
+            throw OnboardingException(OnboardingFailures.userBlocked())
+        }
+        OnboardingStateValidation.validate(safe)?.let {
+            rateLimiter.recordFailure(safe.userId)
+            throw OnboardingException(OnboardingFailures.validation())
+        }
         return OnboardingRetry.withRetry {
             guarded {
                 postgrest["onboarding_state"]
@@ -38,7 +45,7 @@ class OnboardingRepository {
                     }
                     .decodeSingle()
             }
-        }
+        }.also { rateLimiter.clear(safe.userId) }
     }
 
     suspend fun markWelcomeSeen(userId: String, entryPoint: String? = null, navigationRoute: String? = null): OnboardingState {
@@ -64,6 +71,7 @@ class OnboardingRepository {
                     }
             }
         }
+        rateLimiter.clear(userId)
     }
 
     private suspend fun <T> guarded(block: suspend () -> T): T {
