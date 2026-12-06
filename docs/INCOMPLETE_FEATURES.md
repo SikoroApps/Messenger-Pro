@@ -4,15 +4,15 @@
 
 - Total catalogue features: **1000**
 - Not implemented (`PLANNED`/`IN PROGRESS`): **958**
-- Not fully tested/verified (not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`): **990**
-- `IMPLEMENTED` but not necessarily tested: **32**
+- Not fully tested/verified (not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`): **991**
+- `IMPLEMENTED` but not necessarily tested: **33**
 
 ## Status counts
 
-- `IMPLEMENTED`: 32
+- `IMPLEMENTED`: 33
 - `IN PROGRESS`: 1
 - `PLANNED`: 957
-- `TESTED`: 10
+- `TESTED`: 9
 
 ## Not implemented (every ID)
 
@@ -982,6 +982,7 @@
 | ID | Status | Test | Name |
 | --- | --- | --- | --- |
 | MP-0001 | IMPLEMENTED | NOT RUN | Brand and welcome experience — Screen and navigation |
+| MP-0007 | IMPLEMENTED | NOT RUN | Brand and welcome experience — Real-time and background behavior |
 | MP-0011 | IMPLEMENTED | NOT RUN | Country and calling-code selection — Screen and navigation |
 | MP-0021 | IMPLEMENTED | NOT RUN | Phone-number entry and validation — Screen and navigation |
 | MP-0023 | IMPLEMENTED | NOT RUN | Phone-number entry and validation — Backend contract and integration |

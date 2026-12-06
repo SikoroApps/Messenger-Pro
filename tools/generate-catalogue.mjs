@@ -519,8 +519,8 @@ const statusOverrides = {
     ],
   },
   "MP-0007": {
-    status: "TESTED",
-    testStatus: "PASSED",
+    status: "IMPLEMENTED",
+    testStatus: "NOT RUN",
     evidence: [
       "app/src/main/java/com/sikoro/messengerpro/data/OnboardingRepository.kt",
       "app/src/main/java/com/sikoro/messengerpro/data/OnboardingReconciler.kt",

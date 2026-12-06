@@ -25,13 +25,13 @@ Last updated: 2026-12-06
 | --- | ---: |
 | `PLANNED` | 957 |
 | `IN PROGRESS` | 1 |
-| `IMPLEMENTED` | 32 |
-| `TESTED` | 10 |
+| `IMPLEMENTED` | 33 |
+| `TESTED` | 9 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **958**. Not-fully-tested count = **990** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **958**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
 
@@ -45,12 +45,13 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - `supabase/migrations/20261206000300_onboarding_state.sql`: idempotent table + explicit nullability/defaults + indexes on `welcome_seen`, `lifecycle`, `updated_at` + `updated_at` trigger + least-privilege RLS (select/insert/update/delete own row only)
   - `OnboardingStateValidationTest`: 9 JVM cases; CI run **47672774734** green; migration and live remote merge are **not** claimed live-applied
 
-- **MP-0007** — Brand and welcome experience — Real-time and background behavior → `TESTED` / `PASSED`, not live-verified.
+- **MP-0007** — Brand and welcome experience — Real-time and background behavior → `IMPLEMENTED`, not tested.
   - `OnboardingRepository.onboardingStateEvents`: cold realtime channel for the caller's own row; RLS limits delivery, cancel unsubscribes
   - `OnboardingReconciler`: pure newest-row merge, per-owner dedupe, never regresses `completed` to `active` from stale data
   - `OnboardingViewModel`: subscribes after sign-in, reconciles realtime rows, resyncs on offline→online transitions, cancels on sign-out
   - `OnboardingCompletionWorker`: WorkManager one-shot retry with `NetworkType.CONNECTED`, exponential 30s backoff, 3-attempt cap and unique work name
-  - `OnboardingReconcilerTest`: 8 JVM cases; CI run **47679764507** green; live realtime delivery and real airplane-mode reconnect are **not** claimed
+  - `OnboardingReconcilerTest`: 8 JVM cases pass in CI run **47679764507**; this covers only the pure reconciliation rule, so the feature stays `IMPLEMENTED`: realtime delivery, reconnect and WorkManager execution are **not** JVM-tested and live behavior is **not** claimed
+  - Known gap: the retry is bounded and cancellable but has no explicit battery constraint, while the acceptance criterion asks for battery-aware background work
 
 - **MP-0006** — Brand and welcome experience — Error, loading, empty and offline states → `TESTED` / `PASSED`, not live-verified.
   - `OnboardingSyncState` + `OnboardingSyncPolicy`: `LocalOnly`, `Syncing`, `Synced`, `Queued`, `Failed` with specific messages and retry/dismiss labels
@@ -167,8 +168,8 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=32, IN PROGRESS=1, PLANNED=957, TESTED=10` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 958 not implemented; 990 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=33, IN PROGRESS=1, PLANNED=957, TESTED=9` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 958 not implemented; 991 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
 | GitHub Actions `testDebugUnitTest` | PASS in run **47679764507**; **99 JVM cases across 11 classes** |
@@ -198,12 +199,12 @@ CI:
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 958 features not implemented; 990 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 958 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 
 **Next incomplete (not implemented), dependency order: `MP-0008`.**
 
-`MP-0008` — *Brand and welcome experience — Accessibility and localization* (depends on `MP-0007`, now `TESTED`).
+`MP-0008` — *Brand and welcome experience — Accessibility and localization* (depends on `MP-0007`, now `IMPLEMENTED`).
 
 Next task: audit every welcome/onboarding interactive element for content descriptions, 48dp touch targets, font scaling, dark mode, RTL and small/large screens, and externalize user-facing strings; cannot mark `VERIFIED` without device/screenshot evidence.
