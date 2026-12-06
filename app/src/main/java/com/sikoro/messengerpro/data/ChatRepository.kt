@@ -1,6 +1,7 @@
 package com.sikoro.messengerpro.data
 
 import com.sikoro.messengerpro.util.GroupValidation
+import com.sikoro.messengerpro.util.MessageValidation
 
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -53,19 +54,25 @@ class ChatRepository {
         senderId: String,
         body: String,
         clientId: String,
-    ): Message =
-        postgrest["messages"]
+    ): Message {
+        // Reject invalid input before any write attempt; DB constraints + RLS
+        // remain authoritative on the server.
+        MessageValidation.validateTextBody(body)?.let { throw IllegalArgumentException(it) }
+        MessageValidation.validateClientId(clientId)?.let { throw IllegalArgumentException(it) }
+        val safeBody = MessageValidation.normalizeTextBody(body)
+        return postgrest["messages"]
             .insert(
                 NewMessage(
                     conversationId = conversationId,
                     senderId = senderId,
-                    body = body,
+                    body = safeBody,
                     clientId = clientId,
                 ),
             ) {
                 select()
             }
             .decodeSingle()
+    }
 
     suspend fun findUserByPhone(phone: String): Profile? =
         postgrest

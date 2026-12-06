@@ -9,6 +9,7 @@ import com.sikoro.messengerpro.data.AuthRepository
 import com.sikoro.messengerpro.data.ChatRepository
 import com.sikoro.messengerpro.data.Message
 import com.sikoro.messengerpro.data.toUserMessage
+import com.sikoro.messengerpro.util.MessageValidation
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,9 +85,19 @@ class ChatViewModel(private val conversationId: String) : ViewModel() {
 
     fun send() {
         val current = _state.value
-        val body = current.draft.trim()
         val senderId = current.currentUserId
-        if (body.isEmpty() || current.sending || senderId == null) return
+        if (current.sending) return
+
+        val validationError = MessageValidation.validateTextBody(current.draft)
+        if (validationError != null) {
+            _state.update { it.copy(error = validationError) }
+            return
+        }
+        if (senderId == null) {
+            _state.update { it.copy(error = "You must be signed in to send a message.") }
+            return
+        }
+        val body = MessageValidation.normalizeTextBody(current.draft)
 
         viewModelScope.launch {
             _state.update { it.copy(sending = true, error = null) }
