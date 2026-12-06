@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "application": "Messenger Pro",
   "packageName": "com.sikoro.messengerpro",
-  "generatedAt": "2026-12-06T17:08:49.756Z",
+  "generatedAt": "2026-12-06T17:23:26.179Z",
   "structure": {
     "phases": 10,
     "categoriesPerPhase": 10,
@@ -755,9 +755,17 @@
       ],
       "platform": "android",
       "priority": "P0",
-      "status": "PLANNED",
-      "testStatus": "NOT RUN",
-      "evidence": null
+      "status": "TESTED",
+      "testStatus": "PASSED",
+      "evidence": [
+        "app/src/main/java/com/sikoro/messengerpro/data/OnboardingSyncState.kt",
+        "app/src/main/java/com/sikoro/messengerpro/data/PendingOnboardingCompletionStore.kt",
+        "app/src/main/java/com/sikoro/messengerpro/data/NetworkStatus.kt",
+        "app/src/main/java/com/sikoro/messengerpro/ui/OnboardingViewModel.kt",
+        "app/src/main/java/com/sikoro/messengerpro/ui/components/OnboardingSyncBanner.kt",
+        "app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt",
+        "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018"
+      ]
     },
     {
       "id": "MP-0007",
