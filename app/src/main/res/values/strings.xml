@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Messenger Pro</string>
+    <string name="app_tagline">Private conversations. Intelligent assistance.</string>
+    <string name="continue_with_phone">Continue with phone</string>
+    <string name="phone_number">Phone number</string>
+    <string name="send_code">Send verification code</string>
+    <string name="verify_code">Verify code</string>
+    <string name="resend_code">Resend code</string>
+    <string name="display_name">Display name</string>
+    <string name="save_profile">Save profile</string>
+    <string name="sign_out">Sign out</string>
+    <string name="chats">Chats</string>
+    <string name="updates">Updates</string>
+    <string name="communities">Communities</string>
+    <string name="calls">Calls</string>
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_studio">AI Studio</string>
+    <string name="settings">Settings</string>
+    <string name="message_hint">Message</string>
+    <string name="send">Send</string>
+    <string name="configuration_required">Supabase is not configured</string>
+    <string name="configuration_body">Add SUPABASE_URL and SUPABASE_ANON_KEY as Gradle properties or build environment variables, run the Supabase migrations, then rebuild. No demo data or fake sign-in is used.</string>
+    <string name="planned_title">Planned capability</string>
+    <string name="planned_body">This phase is defined in the catalogue and has not been implemented yet. It will only be marked complete after real tests pass.</string>
+</resources>

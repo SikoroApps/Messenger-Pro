@@ -1,0 +1,40 @@
+# Gradle / Android build output
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generated APKs and bundles
+*.apk
+*.aab
+*.ap_
+*.symbols
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Secrets — never commit real project or provider keys
+.env
+.env.*
+!.env.example
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Node tooling
+node_modules/
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
