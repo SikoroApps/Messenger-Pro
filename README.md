@@ -19,7 +19,7 @@ Messenger Pro is a native Android messaging app with a real Supabase backend and
 | AI assistant UI | **Planned** | The AI tab explains that it is planned. |
 | Calls / communities / vault / hidden chats | **Planned** | Present in the catalogue only. |
 | End-to-end encryption | **Not claimed** | Data is protected in transit and by RLS. No E2E key lifecycle exists. |
-| Automated tests | **Passing in CI** | 27 JVM cases across 3 classes (phone normalization, error mapping, group validation). [Green run 47651079063](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47651079063) uploaded both the test report and the APK. |
+| Automated tests | **Passing in CI** | 41 JVM cases across 4 classes (phone normalization, error mapping, group validation, message validation). [Green run 47661742189](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189) uploaded both the test report and the APK. |
 | Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a`). Builds continue when the phone is offline. |
 
 The authoritative status for each feature is in [`docs/feature-catalogue.json`](docs/feature-catalogue.json). Statuses are changed only when evidence is attached. See [`docs/STATUS.md`](docs/STATUS.md).

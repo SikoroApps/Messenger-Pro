@@ -618,6 +618,18 @@ const statusOverrides = {
     testStatus: "NOT RUN",
     evidence: ["supabase/migrations/20261206000100_init.sql"],
   },
+  "MP-0125": {
+    status: "TESTED",
+    testStatus: "PASSED",
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/util/MessageValidation.kt",
+      "app/src/test/java/com/sikoro/messengerpro/util/MessageValidationTest.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/ChatViewModel.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt",
+      "supabase/migrations/20261206000200_message_validation.sql",
+      "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189",
+    ],
+  },
   "MP-0126": {
     status: "IMPLEMENTED",
     testStatus: "NOT RUN",

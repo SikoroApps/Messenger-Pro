@@ -11,11 +11,11 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Catalogue features | 1,000 |
 | `IMPLEMENTED` | 31 |
 | `IN PROGRESS` | 2 |
-| `PLANNED` | 965 |
-| `TESTED` | 2 |
+| `PLANNED` | 964 |
+| `TESTED` | 3 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 27 JVM test cases across 3 test classes |
-| Unit tests passed in CI | Yes — [run 47651079063](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47651079063) |
+| Unit tests written | 41 JVM test cases across 4 test classes |
+| Unit tests passed in CI | Yes — [run 47661742189](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189) |
 | Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
@@ -43,7 +43,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47645539497, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47661742189, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -72,6 +72,8 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### Marked `TESTED`
 
+- MP-0125 — message composition validation; `MessageValidationTest.kt` passes in CI ([run 47661742189](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)); added `messages` checks are not claimed live-applied.
+
 - MP-0025 — phone-number validation; `PhoneNumbersTest.kt` passes in CI ([run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497)). Unit-level boundary coverage; live SMS/Supabase validation is not claimed.
 - MP-0026 — error/empty/offline messaging; `UserFacingErrorTest.kt` passes in CI. Client error mapping only; backend denial tests are not yet attached.
 
@@ -82,7 +84,7 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### About `TESTED`
 
-`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0025 and MP-0026 are limited to unit-level coverage of the listed code.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migration added but not claimed applied to a live project.
 
 ### Why nothing is `VERIFIED LIVE`
 
