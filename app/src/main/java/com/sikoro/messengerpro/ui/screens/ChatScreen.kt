@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -58,8 +59,11 @@ fun ChatScreen(
     val state by chatViewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) {
+    // Scroll only when the newest message changes. Prepending an older page
+    // must not yank the reader back to the bottom.
+    val newestMessageId = state.messages.lastOrNull()?.id
+    LaunchedEffect(newestMessageId) {
+        if (newestMessageId != null) {
             listState.animateScrollToItem(state.messages.lastIndex)
         }
     }
@@ -167,6 +171,28 @@ fun ChatScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (state.hasMore) {
+                        item(key = "load-older") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (state.loadingOlder) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                } else {
+                                    TextButton(onClick = chatViewModel::loadOlder) {
+                                        Text("Load earlier messages")
+                                    }
+                                }
+                            }
+                        }
+                    }
                     items(state.messages, key = { it.id }) { message ->
                         MessageBubble(
                             message = message,

@@ -58,6 +58,10 @@ fun ChatsContent(onOpenChat: (String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showNewChat by rememberSaveable { mutableStateOf(false) }
 
+    // Re-entering the inbox refetches the unread projection after a chat was
+    // opened and marked read; the view model skips overlapping requests.
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
     LaunchedEffect(state.openConversationId) {
         state.openConversationId?.let { id ->
             viewModel.consumeOpenConversation()

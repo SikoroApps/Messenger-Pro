@@ -32,14 +32,55 @@ class ChatRepository {
             }
             .decodeSingle()
 
-    suspend fun messages(conversationId: String, limit: Long = 100): List<Message> =
-        postgrest["message_feed"]
+    /**
+     * Newest page of the timeline. Requesting the newest rows first (instead of
+     * the oldest) is what lets a long conversation open at "now" and page
+     * backwards. Rows are returned in server order via [MessageTimeline.merge].
+     */
+    suspend fun latestPage(
+        conversationId: String,
+        limit: Int = MessageTimeline.PAGE_SIZE,
+    ): List<Message> {
+        val rows: List<Message> = postgrest["message_feed"]
             .select {
                 filter { eq("conversation_id", conversationId) }
-                order("created_at", Order.ASCENDING)
-                limit(limit)
+                order("created_at", Order.DESCENDING)
+                limit(limit.toLong())
             }
             .decodeList()
+        return MessageTimeline.merge(emptyList(), rows)
+    }
+
+    /**
+     * One page of older messages, ending at [before] (the oldest loaded
+     * `created_at`). The cursor row is included and de-duplicated by
+     * [MessageTimeline.merge], so tied timestamps cannot be skipped.
+     */
+    suspend fun pageBefore(
+        conversationId: String,
+        before: String,
+        limit: Int = MessageTimeline.PAGE_SIZE,
+    ): List<Message> {
+        val rows: List<Message> = postgrest["message_feed"]
+            .select {
+                filter {
+                    eq("conversation_id", conversationId)
+                    lte("created_at", before)
+                }
+                order("created_at", Order.DESCENDING)
+                limit(limit.toLong())
+            }
+            .decodeList()
+        return MessageTimeline.merge(emptyList(), rows)
+    }
+
+    /** Server-truth read marker; clears the unread projection for the caller. */
+    suspend fun markConversationRead(conversationId: String) {
+        postgrest.rpc(
+            function = "mark_conversation_read",
+            parameters = buildJsonObject { put("target_conversation", conversationId) },
+        )
+    }
 
     suspend fun message(messageId: String): Message? =
         postgrest["message_feed"]
@@ -124,6 +165,24 @@ class ChatRepository {
             changes.collect { action ->
                 send(action.decodeRecord<Message>())
             }
+        } finally {
+            runCatching { channel.unsubscribe() }
+        }
+    }
+
+    /**
+     * Insert stream for the inbox. Row Level Security limits delivery to
+     * conversations the caller belongs to; the payload is not rendered, it only
+     * signals that the conversation list should be refreshed from the server.
+     */
+    fun inboxEvents(): Flow<Unit> = channelFlow {
+        val channel = realtime.channel("messages:inbox")
+        try {
+            val changes = channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
+                table = "messages"
+            }
+            channel.subscribe()
+            changes.collect { send(Unit) }
         } finally {
             runCatching { channel.unsubscribe() }
         }
