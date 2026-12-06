@@ -37,15 +37,19 @@ class OnboardingRepository {
             rateLimiter.recordFailure(safe.userId)
             throw OnboardingException(OnboardingFailures.validation())
         }
-        return OnboardingRetry.withRetry<OnboardingState> {
+        // Explicit types at each step: the K2 compiler cannot otherwise infer
+        // the reified decode type through nested generic suspend lambdas.
+        val saved: OnboardingState = OnboardingRetry.withRetry {
             guarded {
                 postgrest["onboarding_state"]
                     .upsert(safe) {
                         select()
                     }
-                    .decodeSingle()
+                    .decodeSingle<OnboardingState>()
             }
-        }.also { rateLimiter.clear(safe.userId) }
+        }
+        rateLimiter.clear(safe.userId)
+        return saved
     }
 
     suspend fun markWelcomeSeen(userId: String, entryPoint: String? = null, navigationRoute: String? = null): OnboardingState {
