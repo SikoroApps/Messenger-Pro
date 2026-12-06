@@ -11,12 +11,12 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Catalogue features | 1,000 |
 | `IMPLEMENTED` | 31 |
 | `IN PROGRESS` | 2 |
-| `PLANNED` | 961 |
-| `TESTED` | 6 |
+| `PLANNED` | 960 |
+| `TESTED` | 7 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 64 JVM test cases across 8 test classes |
-| Unit tests passed in CI | Yes — [run 47675700024](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47675700024) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,822,530 bytes, `sha256:d1744adfc7e44a4fb0b68de28ec773e50311f8d85ca2dd2e3a2a18409bcc6b6f` |
+| Unit tests written | 69 JVM test cases across 8 test classes |
+| Unit tests passed in CI | Yes — [run 47677010578](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47677010578) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,826,798 bytes, `sha256:14b8d5450140d5ae820d88e81a3a73b84f867fa837593c6924c76be6fe486928` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -44,7 +44,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47675700024, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47677010578, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -73,6 +73,8 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### Marked `TESTED`
 
+- MP-0005 — onboarding input validation; `OnboardingStateValidationTest.kt` passes in CI ([run 47677010578](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47677010578)). Field-specific errors, Unicode code-point bounds, ISO timestamp and per-owner invalid-attempt rate gate; server-side DB checks remain authoritative and are **not** live-exercised.
+
 - MP-0004 — onboarding authorization; `OnboardingAuthorizationTest.kt` + `PermissionRationalesTest.kt` pass in CI ([run 47675700024](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47675700024)). Static `tools/validate-rls.mjs` asserts own-row RLS + least-privilege grants; live two-account RLS denial is **not** claimed.
 
 - MP-0003 — onboarding backend contract; `OnboardingFailureTest.kt` passes in CI ([run 47673632632](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47673632632)). Covers actionable error mapping, timeout/retry semantics and idempotent upsert reasoning; live Supabase failures are **not** claimed verified.
@@ -91,7 +93,7 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### About `TESTED`
 
-`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0005, MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
 
 ### Why nothing is `VERIFIED LIVE`
 
