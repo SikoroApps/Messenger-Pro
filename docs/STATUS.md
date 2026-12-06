@@ -9,9 +9,9 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Measure | Value |
 | --- | --- |
 | Catalogue features | 1,000 |
-| `IMPLEMENTED` | 34 |
+| `IMPLEMENTED` | 35 |
 | `IN PROGRESS` | 1 |
-| `PLANNED` | 956 |
+| `PLANNED` | 955 |
 | `TESTED` | 9 |
 | `VERIFIED LIVE` | 0 |
 | Unit tests written | 99 JVM test cases across 11 test classes |
@@ -71,9 +71,11 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 
 ### Marked `IMPLEMENTED`
 
-MP-0001, MP-0007, MP-0008, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0107, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136, MP-0137.
+MP-0001, MP-0007, MP-0008, MP-0009, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0107, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136, MP-0137.
 
 - MP-0008 — welcome/auth/onboarding accessibility and localization; **not** `TESTED`. Hardcoded English externalized into `strings.xml` for `WelcomeScreen`, `AuthScreens`, `ProfileSetupScreen`, `OnboardingSyncBanner`, `PermissionRationaleDialog`, `ErrorBanner` and the empty-onboarding guidance; `OnboardingSyncPolicy` now exposes `@StringRes` ids (`statusMessageRes`/`retryLabelRes`) resolved in the banner; decorative icons `contentDescription=null`, interactive controls labelled, ≥48dp touch targets, scrollable layouts. Not machine-verified without a device; MP-0004 `PermissionRationales` explanation text and MP-0006 failure-detail messages remain non-localized constants.
+
+- MP-0009 — onboarding security, privacy and abuse resistance; **not** `TESTED`. Threat model in `docs/SECURITY_ONBOARDING.md`; `20261206000500_onboarding_audit.sql` adds an append-only audit table (user id, action, from/to lifecycle only) written by a `SECURITY DEFINER` trigger with a pinned `search_path`; `tools/validate-rls.mjs` now runs 21 static checks over three migrations; negative `OnboardingAuthorizationTest` cases already deny cross-owner/blank/anonymous actors. Migration is not applied or denial-tested against a live project.
 
 - MP-0007 — onboarding realtime/reconnect and bounded background retry; owner-scoped realtime is enforced by RLS, `OnboardingReconciler` (newest-row merge, per-owner dedupe, no completed→active regression) is JVM-tested via `OnboardingReconcilerTest` ([run 47679764507](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507)), and the offline retry is a bounded, cancellable WorkManager job (network constraint, exponential backoff, 3-attempt cap); **not** marked `TESTED` because realtime delivery, reconnect behavior and background execution have no JVM test; live realtime/airplane-mode behavior is **not** claimed. Known gap: background work is bounded and cancellable but not explicitly battery-constrained (acceptance says battery-aware).
 

@@ -546,6 +546,17 @@ const statusOverrides = {
       "app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt",
     ],
   },
+  "MP-0009": {
+    status: "IMPLEMENTED",
+    testStatus: "NOT RUN",
+    evidence: [
+      "docs/SECURITY_ONBOARDING.md",
+      "supabase/migrations/20261206000500_onboarding_audit.sql",
+      "tools/validate-rls.mjs",
+      "app/src/main/java/com/sikoro/messengerpro/data/OnboardingAuthorization.kt",
+      "app/src/test/java/com/sikoro/messengerpro/data/OnboardingAuthorizationTest.kt",
+    ],
+  },
   "MP-0011": {
     status: "IMPLEMENTED",
     testStatus: "NOT RUN",
