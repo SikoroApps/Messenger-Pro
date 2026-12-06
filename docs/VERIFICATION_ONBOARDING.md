@@ -13,9 +13,9 @@ rather than `TESTED`.
 | JDK | Temurin 17 |
 | Android SDK | platform 35, build-tools 35.0.0 |
 | Command | `./gradlew testDebugUnitTest --stacktrace` |
-| Run | [47697297482](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697297482) |
-| Commit | `0a4b2ef` |
-| Run created | 2026-12-06T20:23:03Z |
+| Run | [47697675741](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697675741) |
+| Commit | `4913c5d` |
+| Run created | 2026-12-06T20:26:43Z |
 | Result | success — 99 JVM cases across 11 classes |
 | Not covered | device/instrumented Compose UI tests, live Supabase, real SMS OTP |
 

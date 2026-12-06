@@ -69,7 +69,7 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - NOT verified live: migration not applied, no live RLS denial test, no two-account realtime test, no audit retention policy
 
 - **MP-0010** — Brand and welcome experience — Automated tests and verification evidence → `IMPLEMENTED`, not tested.
-  - `docs/VERIFICATION_ONBOARDING.md`: environment (ubuntu-latest, Temurin 17, Android SDK 35, `testDebugUnitTest`), run **47697297482** created 2026-12-06T20:23:03Z, 99 JVM cases across 11 classes, success
+  - `docs/VERIFICATION_ONBOARDING.md`: environment (ubuntu-latest, Temurin 17, Android SDK 35, `testDebugUnitTest`), run **47697675741** created 2026-12-06T20:26:43Z, 99 JVM cases across 11 classes, success
   - Success path mapped to `OnboardingStateValidationTest.valid input accepted`, `valid iso timestamp accepted`, `OnboardingSyncPolicyTest.synced completion keeps the completed lifecycle` and `OnboardingReconcilerTest.newer row wins`
   - Negatives mapped to the denial, invalid-input, boundary, backend-failure, retry-cap and stale-row tests
   - Stays `IMPLEMENTED` because the evidence index is maintained by hand and no instrumented/Compose UI or live-Supabase test exists
@@ -194,21 +194,21 @@ CI:
 | `node tools/validate-rls.mjs` | PASS: 21 checks over 3 migrations |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
-| GitHub Actions `testDebugUnitTest` | PASS in run **47697297482**; **99 JVM cases across 11 classes** |
-| GitHub Actions `assembleDebug` | PASS in run **47697297482**; `messenger-pro-debug-apk` artifact produced |
-| GitHub Actions catalogue validation | PASS in run **47697297482**
-| GitHub Actions `validate-rls.mjs` | PASS in run **47697297482** (21 checks) |
+| GitHub Actions `testDebugUnitTest` | PASS in run **47697675741**; **99 JVM cases across 11 classes** |
+| GitHub Actions `assembleDebug` | PASS in run **47697675741**; `messenger-pro-debug-apk` artifact produced |
+| GitHub Actions catalogue validation | PASS in run **47697675741**
+| GitHub Actions `validate-rls.mjs` | PASS in run **47697675741** (21 checks) |
 | Live Supabase migration apply / RLS denial / realtime / SMS OTP / AI provider | NOT RUN |
 
 ## GitHub Actions workflow/run status
 
 - Workflow `.github/workflows/android.yml`, jobs `Feature catalogue validation` + `Unit tests and debug APK`
-- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697297482
+- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697675741
   - catalogue validation ✓
   - `testDebugUnitTest` ✓ (99 tests)
   - `assembleDebug` ✓
-  - `messenger-pro-unit-test-report` ✓ (31,123 bytes; `sha256:1d71d80679b76dbb374de9ac2bb99e846b40f44dfdb9b4a6c941da78b52a238b`)
-  - `messenger-pro-debug-apk` ✓ (21,869,906 bytes; `sha256:4fecbc305bf456bb754a2c810c52ac68e892482ee30479df61dd39fecf36ebfc`)
+  - `messenger-pro-unit-test-report` ✓ (31,123 bytes; `sha256:84ed9c81ccda49d6200879f6c261e86a110681ad1bae086e6cc05d130ef312fa`)
+  - `messenger-pro-debug-apk` ✓ (21,869,907 bytes; `sha256:f709c0e83d0b7552657f3b748eeeaaa80275f085c445505a20f663ba4e65106d`)
 - Earlier MP-0006 evidence: run **47678438018**; MP-0005 evidence: run **47677010578**; MP-0004 evidence: run **47675700024**; MP-0003 evidence: run **47673632632**; MP-0002 evidence: run **47672774734**; MP-0125 evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
 - Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims

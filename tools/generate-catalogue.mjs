@@ -567,7 +567,7 @@ const statusOverrides = {
       "app/src/test/java/com/sikoro/messengerpro/data/OnboardingAuthorizationTest.kt",
       "app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt",
       "app/src/test/java/com/sikoro/messengerpro/data/OnboardingReconcilerTest.kt",
-      "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697297482",
+      "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697675741",
     ],
   },
   "MP-0011": {

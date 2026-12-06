@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "application": "Messenger Pro",
   "packageName": "com.sikoro.messengerpro",
-  "generatedAt": "2026-12-06T20:26:26.844Z",
+  "generatedAt": "2026-12-06T20:28:42.570Z",
   "structure": {
     "phases": 10,
     "categoriesPerPhase": 10,
@@ -949,7 +949,7 @@
         "app/src/test/java/com/sikoro/messengerpro/data/OnboardingAuthorizationTest.kt",
         "app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt",
         "app/src/test/java/com/sikoro/messengerpro/data/OnboardingReconcilerTest.kt",
-        "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697297482"
+        "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697675741"
       ]
     },
     {

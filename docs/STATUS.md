@@ -15,8 +15,8 @@ This is the honest state of the repository. It is intentionally narrower than th
 | `TESTED` | 9 |
 | `VERIFIED LIVE` | 0 |
 | Unit tests written | 99 JVM test cases across 11 test classes |
-| Unit tests passed in CI | Yes — [run 47697297482](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697297482) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,869,906 bytes, `sha256:4fecbc305bf456bb754a2c810c52ac68e892482ee30479df61dd39fecf36ebfc` |
+| Unit tests passed in CI | Yes — [run 47697675741](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47697675741) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,869,907 bytes, `sha256:f709c0e83d0b7552657f3b748eeeaaa80275f085c445505a20f663ba4e65106d` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -46,7 +46,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47697297482, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47697675741, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -77,7 +77,7 @@ MP-0001, MP-0007, MP-0008, MP-0009, MP-0010, MP-0011, MP-0021, MP-0023, MP-0031,
 
 - MP-0009 — onboarding security, privacy and abuse resistance; **not** `TESTED`. Threat model in `docs/SECURITY_ONBOARDING.md`; `20261206000500_onboarding_audit.sql` adds an append-only audit table (user id, action, from/to lifecycle only) written by a `SECURITY DEFINER` trigger with a pinned `search_path`; `tools/validate-rls.mjs` now runs 21 static checks over three migrations; negative `OnboardingAuthorizationTest` cases already deny cross-owner/blank/anonymous actors. Migration is not applied or denial-tested against a live project.
 
-- MP-0010 — onboarding automated tests and verification evidence; **not** `TESTED`. `docs/VERIFICATION_ONBOARDING.md` records the 99-case JVM run (47697297482, 2026-12-06, ubuntu-latest/Temurin 17), maps the first-run success path and the denial/invalid-input/backend-failure negatives to named tests, and lists the evidence gaps (no instrumented UI, no live Supabase). The index is manual, so it cannot itself be `TESTED`.
+- MP-0010 — onboarding automated tests and verification evidence; **not** `TESTED`. `docs/VERIFICATION_ONBOARDING.md` records the 99-case JVM run (47697675741, 2026-12-06, ubuntu-latest/Temurin 17), maps the first-run success path and the denial/invalid-input/backend-failure negatives to named tests, and lists the evidence gaps (no instrumented UI, no live Supabase). The index is manual, so it cannot itself be `TESTED`.
 
 - MP-0007 — onboarding realtime/reconnect and bounded background retry; owner-scoped realtime is enforced by RLS, `OnboardingReconciler` (newest-row merge, per-owner dedupe, no completed→active regression) is JVM-tested via `OnboardingReconcilerTest` ([run 47679764507](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507)), and the offline retry is a bounded, cancellable WorkManager job (network constraint, exponential backoff, 3-attempt cap); **not** marked `TESTED` because realtime delivery, reconnect behavior and background execution have no JVM test; live realtime/airplane-mode behavior is **not** claimed. Known gap: background work is bounded and cancellable but not explicitly battery-constrained (acceptance says battery-aware).
 
