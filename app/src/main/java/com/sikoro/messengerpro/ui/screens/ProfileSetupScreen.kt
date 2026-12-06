@@ -68,8 +68,9 @@ fun ProfileSetupScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val avatarFallback = stringResource(R.string.profile_avatar_fallback)
             Avatar(
-                name = state.displayName.ifBlank { stringResource(R.string.profile_avatar_fallback) },
+                name = state.displayName.ifBlank { avatarFallback },
                 url = state.avatarUrl.ifBlank { null },
                 size = 88.dp,
             )
