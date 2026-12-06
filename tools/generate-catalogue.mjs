@@ -466,6 +466,19 @@ const statusOverrides = {
       "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47672774734",
     ],
   },
+  "MP-0003": {
+    status: "TESTED",
+    testStatus: "PASSED",
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/data/OnboardingRepository.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/OnboardingFailure.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/OnboardingRetry.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/OnboardingViewModel.kt",
+      "app/src/test/java/com/sikoro/messengerpro/data/OnboardingFailureTest.kt",
+      "supabase/migrations/20261206000300_onboarding_state.sql",
+      "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47673632632",
+    ],
+  },
   "MP-0011": {
     status: "IMPLEMENTED",
     testStatus: "NOT RUN",
