@@ -37,7 +37,7 @@ class OnboardingRepository {
             rateLimiter.recordFailure(safe.userId)
             throw OnboardingException(OnboardingFailures.validation())
         }
-        return OnboardingRetry.withRetry {
+        return OnboardingRetry.withRetry<OnboardingState> {
             guarded {
                 postgrest["onboarding_state"]
                     .upsert(safe) {
