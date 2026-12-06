@@ -57,6 +57,7 @@ fun AuthFlow(
     notice: String?,
     state: AuthUiState,
     startAtPhoneEntry: Boolean = false,
+    welcomeGuidance: String? = null,
     onWelcomeContinue: () -> Unit = {},
     onSelectCountry: (Country) -> Unit,
     onPhoneChange: (String) -> Unit,
@@ -72,6 +73,7 @@ fun AuthFlow(
     if (!showPhoneEntry) {
         WelcomeScreen(
             notice = notice,
+            guidance = welcomeGuidance,
             onContinue = {
                 onWelcomeContinue()
                 showPhoneEntry = true

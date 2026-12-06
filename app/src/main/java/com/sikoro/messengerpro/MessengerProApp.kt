@@ -27,6 +27,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sikoro.messengerpro.data.Profile
+import com.sikoro.messengerpro.data.OnboardingSyncPolicy
+import com.sikoro.messengerpro.data.OnboardingSyncState
 import com.sikoro.messengerpro.data.SupabaseProvider
 import com.sikoro.messengerpro.ui.AuthViewModel
 import com.sikoro.messengerpro.ui.OnboardingViewModel
@@ -82,6 +84,7 @@ fun MessengerProApp() {
                 MainNavigation(
                     profile = current.profile,
                     onSignOut = rootViewModel::signOut,
+                    onboardingViewModel = onboardingViewModel,
                 )
             }
             is RootState.Failure -> FailureScreen(
@@ -98,10 +101,13 @@ private fun AuthFlowContainer(notice: String?, onboardingViewModel: OnboardingVi
     val authViewModel: AuthViewModel = viewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
     val welcomeSeen by onboardingViewModel.welcomeSeen.collectAsStateWithLifecycle()
+    val onboardingSync by onboardingViewModel.syncState.collectAsStateWithLifecycle()
     AuthFlow(
         notice = notice,
         state = state,
         startAtPhoneEntry = welcomeSeen,
+        welcomeGuidance = OnboardingSyncPolicy.EMPTY_GUIDANCE
+            .takeIf { onboardingSync is OnboardingSyncState.LocalOnly },
         onWelcomeContinue = onboardingViewModel::markWelcomeSeen,
         onSelectCountry = authViewModel::selectCountry,
         onPhoneChange = authViewModel::updatePhone,
@@ -115,8 +121,13 @@ private fun AuthFlowContainer(notice: String?, onboardingViewModel: OnboardingVi
 }
 
 @Composable
-private fun MainNavigation(profile: Profile, onSignOut: () -> Unit) {
+private fun MainNavigation(
+    profile: Profile,
+    onSignOut: () -> Unit,
+    onboardingViewModel: OnboardingViewModel,
+) {
     val navController = rememberNavController()
+    val onboardingSync by onboardingViewModel.syncState.collectAsStateWithLifecycle()
     NavHost(
         navController = navController,
         startDestination = "home",
@@ -128,6 +139,9 @@ private fun MainNavigation(profile: Profile, onSignOut: () -> Unit) {
                     navController.navigate("chat/$conversationId")
                 },
                 onSignOut = onSignOut,
+                onboardingSync = onboardingSync,
+                onRetryOnboardingSync = { onboardingViewModel.retrySync(profile.id) },
+                onDismissOnboardingSync = onboardingViewModel::dismissSyncFailure,
             )
         }
         composable(

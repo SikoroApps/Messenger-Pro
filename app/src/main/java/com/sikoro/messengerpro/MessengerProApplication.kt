@@ -1,9 +1,12 @@
 package com.sikoro.messengerpro
 
 import android.app.Application
+import com.sikoro.messengerpro.data.AndroidNetworkStatus
 import com.sikoro.messengerpro.data.EncryptedOnboardingStateStore
 import com.sikoro.messengerpro.data.InMemoryOnboardingStateStore
+import com.sikoro.messengerpro.data.NetworkStatus
 import com.sikoro.messengerpro.data.OnboardingStateStore
+import com.sikoro.messengerpro.data.PendingOnboardingCompletionStore
 
 class MessengerProApplication : Application() {
     /**
@@ -15,4 +18,12 @@ class MessengerProApplication : Application() {
         runCatching { EncryptedOnboardingStateStore(this) }
             .getOrElse { InMemoryOnboardingStateStore() }
     }
+
+    /** MP-0006: durable offline completion queue. */
+    val pendingOnboardingStore: PendingOnboardingCompletionStore by lazy {
+        PendingOnboardingCompletionStore(onboardingStore)
+    }
+
+    /** MP-0006: observable connectivity for sync/retry decisions. */
+    val networkStatus: NetworkStatus by lazy { AndroidNetworkStatus(this) }
 }

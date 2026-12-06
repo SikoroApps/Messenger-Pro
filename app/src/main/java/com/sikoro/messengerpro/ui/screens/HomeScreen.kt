@@ -55,9 +55,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sikoro.messengerpro.data.Profile
+import com.sikoro.messengerpro.data.OnboardingSyncState
 import com.sikoro.messengerpro.ui.components.Avatar
 import com.sikoro.messengerpro.ui.components.BrandMark
 import com.sikoro.messengerpro.ui.components.EmptyState
+import com.sikoro.messengerpro.ui.components.OnboardingSyncBanner
 import com.sikoro.messengerpro.ui.components.SectionCard
 import kotlinx.coroutines.launch
 
@@ -94,6 +96,9 @@ fun HomeScreen(
     profile: Profile,
     onOpenChat: (String) -> Unit,
     onSignOut: () -> Unit,
+    onboardingSync: OnboardingSyncState = OnboardingSyncState.LocalOnly,
+    onRetryOnboardingSync: () -> Unit = {},
+    onDismissOnboardingSync: () -> Unit = {},
 ) {
     var selectedName by rememberSaveable { mutableStateOf(HomeDestination.CHATS.name) }
     val selected = HomeDestination.valueOf(selectedName)
@@ -198,6 +203,12 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
+                OnboardingSyncBanner(
+                    state = onboardingSync,
+                    onRetry = onRetryOnboardingSync,
+                    onDismiss = onDismissOnboardingSync,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
                 when (selected) {
                     HomeDestination.CHATS -> ChatsContent(onOpenChat)
                     HomeDestination.SETTINGS -> SettingsContent(profile, onSignOut)

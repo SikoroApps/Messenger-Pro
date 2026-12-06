@@ -47,6 +47,7 @@ import com.sikoro.messengerpro.ui.theme.Teal
 @Composable
 fun WelcomeScreen(
     notice: String? = null,
+    guidance: String? = null,
     onContinue: () -> Unit,
 ) {
     var showPermissions by remember { mutableStateOf(false) }
@@ -93,6 +94,13 @@ fun WelcomeScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (!guidance.isNullOrBlank()) {
+                    Text(
+                        text = guidance,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 ErrorBanner(message = notice)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     FeatureLine(Icons.Rounded.Lock, "Phone-number identity and private threads")
