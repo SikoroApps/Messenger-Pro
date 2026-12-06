@@ -28,6 +28,9 @@ jobs:
       - name: Validate that exactly 1,000 unique features exist
         run: node tools/validate-catalogue.mjs
 
+      - name: Validate onboarding RLS authorization
+        run: node tools/validate-rls.mjs
+
   android:
     name: Unit tests and debug APK
     runs-on: ubuntu-latest

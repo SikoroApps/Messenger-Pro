@@ -23,7 +23,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.sikoro.messengerpro.ui.components.AppBackground
 import com.sikoro.messengerpro.ui.components.BrandMark
 import com.sikoro.messengerpro.ui.components.ErrorBanner
+import com.sikoro.messengerpro.ui.components.PermissionRationaleDialog
 import com.sikoro.messengerpro.ui.theme.Emerald
 import com.sikoro.messengerpro.ui.theme.Midnight
 import com.sikoro.messengerpro.ui.theme.Teal
@@ -43,6 +49,10 @@ fun WelcomeScreen(
     notice: String? = null,
     onContinue: () -> Unit,
 ) {
+    var showPermissions by remember { mutableStateOf(false) }
+    if (showPermissions) {
+        PermissionRationaleDialog(onDismiss = { showPermissions = false })
+    }
     AppBackground {
         Column(
             modifier = Modifier
@@ -116,6 +126,12 @@ fun WelcomeScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                TextButton(
+                    onClick = { showPermissions = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Why we ask for permissions")
+                }
             }
         }
     }
