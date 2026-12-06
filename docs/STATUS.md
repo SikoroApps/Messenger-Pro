@@ -15,8 +15,8 @@ This is the honest state of the repository. It is intentionally narrower than th
 | `TESTED` | 9 |
 | `VERIFIED LIVE` | 0 |
 | Unit tests written | 99 JVM test cases across 11 test classes |
-| Unit tests passed in CI | Yes — [run 47693410382](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47693410382) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,869,910 bytes, `sha256:03f0c4edd10e95353fe1449e393f38ba45ab92d888e423ef63d27ef0993dc96f` |
+| Unit tests passed in CI | Yes — [run 47693998646](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47693998646) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,869,903 bytes, `sha256:aa224a986ed97813d6825fab74c037dedaa4cd337911e9792d20829ea43e995c` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -46,7 +46,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47693410382, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47693998646, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 

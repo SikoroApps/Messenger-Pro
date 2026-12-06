@@ -180,21 +180,21 @@ CI:
 | `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 957 not implemented; 991 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
-| GitHub Actions `testDebugUnitTest` | PASS in run **47693410382**; **99 JVM cases across 11 classes** |
-| GitHub Actions `assembleDebug` | PASS in run **47693410382**; `messenger-pro-debug-apk` artifact produced |
-| GitHub Actions catalogue validation | PASS in run **47693410382**
-| GitHub Actions `validate-rls.mjs` | PASS in run **47693410382** |
+| GitHub Actions `testDebugUnitTest` | PASS in run **47693998646**; **99 JVM cases across 11 classes** |
+| GitHub Actions `assembleDebug` | PASS in run **47693998646**; `messenger-pro-debug-apk` artifact produced |
+| GitHub Actions catalogue validation | PASS in run **47693998646**
+| GitHub Actions `validate-rls.mjs` | PASS in run **47693998646** |
 | Live Supabase migration apply / RLS denial / realtime / SMS OTP / AI provider | NOT RUN |
 
 ## GitHub Actions workflow/run status
 
 - Workflow `.github/workflows/android.yml`, jobs `Feature catalogue validation` + `Unit tests and debug APK`
-- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47693410382
+- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47693998646
   - catalogue validation ✓
   - `testDebugUnitTest` ✓ (99 tests)
   - `assembleDebug` ✓
-  - `messenger-pro-unit-test-report` ✓ (31,128 bytes; `sha256:0ea3704a728943b4bbd08651368c843b5a881211ba792ea0e14debdeb3e4403f`)
-  - `messenger-pro-debug-apk` ✓ (21,869,910 bytes; `sha256:03f0c4edd10e95353fe1449e393f38ba45ab92d888e423ef63d27ef0993dc96f`)
+  - `messenger-pro-unit-test-report` ✓ (31,123 bytes; `sha256:6842085354dbed29b444d37a82df687b6ab1d7eb775300c1f3254ceab90cd894`)
+  - `messenger-pro-debug-apk` ✓ (21,869,903 bytes; `sha256:aa224a986ed97813d6825fab74c037dedaa4cd337911e9792d20829ea43e995c`)
 - Earlier MP-0006 evidence: run **47678438018**; MP-0005 evidence: run **47677010578**; MP-0004 evidence: run **47675700024**; MP-0003 evidence: run **47673632632**; MP-0002 evidence: run **47672774734**; MP-0125 evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
 - Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims
