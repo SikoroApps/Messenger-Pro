@@ -9,14 +9,14 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Measure | Value |
 | --- | --- |
 | Catalogue features | 1,000 |
-| `IMPLEMENTED` | 31 |
-| `IN PROGRESS` | 2 |
-| `PLANNED` | 959 |
-| `TESTED` | 8 |
+| `IMPLEMENTED` | 32 |
+| `IN PROGRESS` | 1 |
+| `PLANNED` | 958 |
+| `TESTED` | 9 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 80 JVM test cases across 9 test classes |
-| Unit tests passed in CI | Yes — [run 47678438018](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,846,334 bytes, `sha256:61ca91917895ca7040ca0e7d4c43608907f21ce270ccc1ccab6adfb129c5af1c` |
+| Unit tests written | 91 JVM test cases across 10 test classes |
+| Unit tests passed in CI | Yes — [run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,856,829 bytes, `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -36,21 +36,22 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | OTP verification | Done | None | No | `data/AuthRepository.kt`, `AuthViewModel.kt` |
 | Profile creation | Done | None | No | `ProfileRepository.kt`, `ProfileSetupViewModel.kt`, SQL |
 | Direct-thread creation | Done | None | No | `ChatRepository.kt`, `get_or_create_direct_conversation` |
-| Conversation inbox | Done | None | No | `list_my_conversations`, `ChatsViewModel.kt` |
+| Conversation inbox | Done (realtime refresh) | None | No | `list_my_conversations`, `ChatsViewModel.kt` |
 | Message send | Done | None | No | `ChatRepository.sendMessage`, `messages` RLS |
-| Ordered timeline | Done | None | No | `message_feed`, `ChatScreen.kt` |
-| Open-chat realtime inserts | Partial | None | No | `ChatRepository.messageEvents` |
+| Ordered timeline | Done (newest page + older paging) | JVM tests pass in CI | No | `MessageTimeline.kt`, `MessageTimelineTest.kt`, `ChatScreen.kt`, run 47678975058 |
+| Open-chat realtime inserts | Done (inserts + reconnect resync) | Timeline merge tests pass in CI | No | `ChatRepository.messageEvents`, `ChatViewModel.kt`, run 47678975058 |
+| Read marker (unread clear) | Done (best-effort; failures are not yet shown) | None | No | `ChatRepository.markConversationRead`, `mark_conversation_read` RPC |
 | Error mapping | Done | JVM tests pass in CI | No | `UserFacingError.kt`, `UserFacingErrorTest.kt`, run 47645539497 |
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47678438018, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47678975058, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
 - Group creation UI, group management, communities, channels
 - Media, voice notes, replies/edits/deletes UI, reactions, stars, pins
-- Receipts and typing indicators
+- Sender-facing read/delivery receipts and typing indicators (the app now calls `mark_conversation_read`; no receipt or typing UI exists)
 - Search, archive, mute
 - Contacts directory and discovery permission flow
 - Presence updates, notifications and history UI
@@ -69,9 +70,11 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 
 ### Marked `IMPLEMENTED`
 
-MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0106, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136.
+MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0107, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136, MP-0137.
 
 ### Marked `TESTED`
+
+- MP-0132 — message timeline data model, ordering and pagination; `MessageTimelineTest.kt` passes in CI ([run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058)). De-duplicates realtime inserts and page-boundary rows by id, keeps server order with a deterministic tie-break, and ends pagination when a page adds nothing new; live Supabase keyset/realtime behavior is **not** claimed live-verified.
 
 - MP-0006 — onboarding error/loading/empty/offline states; `OnboardingSyncPolicyTest.kt` passes in CI ([run 47678438018](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018)). Queued offline completion is never shown as completed, and every visible failure has retry or dismiss; no live connectivity/offline test claimed.
 
@@ -91,11 +94,10 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 ### Marked `IN PROGRESS`
 
 - MP-0030 — partial boundary tests pass in CI, but the required test matrix (primary success, negative denial, backend-failure, evidence with run id) is not complete.
-- MP-0137 — realtime inserts work; reconnect/resync and inbox realtime are incomplete.
 
 ### About `TESTED`
 
-`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0005, MP-0006, MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0005, MP-0006, MP-0025, MP-0026, MP-0125 and MP-0132 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
 
 ### Why nothing is `VERIFIED LIVE`
 

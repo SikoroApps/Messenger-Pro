@@ -23,15 +23,15 @@ Last updated: 2026-12-06
 
 | Status | Count |
 | --- | ---: |
-| `PLANNED` | 959 |
-| `IN PROGRESS` | 2 |
-| `IMPLEMENTED` | 31 |
-| `TESTED` | 8 |
+| `PLANNED` | 958 |
+| `IN PROGRESS` | 1 |
+| `IMPLEMENTED` | 32 |
+| `TESTED` | 9 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **961**. Not-fully-tested count = **992** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **959**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
 
@@ -79,6 +79,26 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - `supabase/migrations/20261206000200_message_validation.sql`: idempotent `NOT VALID` checks; no data rewrite; existing RLS unchanged
   - `MessageValidationTest`: 14 JVM cases; CI run **47661742189** green; SQL migration added but **not** applied to a live project in this session
 
+- **MP-0132** — Message rendering and history — Data model and persistence → `TESTED` / `PASSED`, not live-verified.
+  - `MessageTimeline`: one id-keyed timeline; merge of realtime inserts, older pages and post-reconnect resync cannot duplicate rows; server order (`created_at`, id tie-break); keyset cursor from the oldest row
+  - `ChatRepository.latestPage` opens on the newest page (DESC + limit 50); `pageBefore` requests one older page by `created_at <= cursor`; the repeated boundary row is de-duplicated
+  - Pagination stops on a short page or a full page that adds nothing new (`advancesHistory`), so a 50-row conversation cannot loop forever
+  - `MessageTimelineTest`: 11 JVM cases; CI run **47678975058** green; live Supabase keyset ordering and realtime delivery are **not** claimed live-verified
+  - Known limit: rows sharing the exact cursor timestamp beyond one page are not split by id on the server; the client stops rather than fabricating order
+
+- **MP-0137** — Message rendering and history — Real-time and background behavior → `IMPLEMENTED`, not tested.
+  - Realtime insert flow is retried with a bounded backoff; every re-subscription after the first triggers a server resync
+  - Resync replaces the list while only the newest page is loaded (drops rows deleted server-side) and merges once older history exists
+  - Older-page and send actions flip their in-flight guards before launching, so a double tap cannot request two pages or send twice
+  - Inbox subscribes to `messages` inserts under RLS, coalesces refreshes to at most one per second, and falls back to refresh-on-entry
+  - No live socket-drop/airplane-mode test yet; realtime retry exhaustion is recovered through the manual retry action
+
+- **MP-0107** — One-to-one conversations — Real-time and background behavior → `IMPLEMENTED`, not tested.
+  - `ChatRepository.inboxEvents` streams insert events; `ChatsViewModel` refreshes `list_my_conversations` so unread counts and last-message rows converge without a manual pull
+  - Reconnects are bounded and refresh requests are throttled; no live multi-account realtime test claimed
+
+- **Read marker (no catalogue advance)** — `ChatRepository.markConversationRead` now calls the existing `mark_conversation_read` RPC on open and on new inserts, and the inbox re-reads the unread projection on re-entry. Failure is currently swallowed, so a failed marker leaves the unread count intact without a visible error; that gap is recorded for the receipts slice.
+
 ## Files and migrations changed in this session
 
 Application/code:
@@ -102,6 +122,10 @@ Application/code:
 - `app/src/main/java/com/sikoro/messengerpro/util/MessageValidation.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/ui/ChatViewModel.kt`
 - `app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt`
+- `app/src/main/java/com/sikoro/messengerpro/data/MessageTimeline.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/ui/ChatsViewModel.kt`
+- `app/src/main/java/com/sikoro/messengerpro/ui/screens/ChatScreen.kt`
+- `app/src/main/java/com/sikoro/messengerpro/ui/screens/ChatsScreen.kt`
 - `app/build.gradle.kts` (`androidx.security:security-crypto:1.0.0`)
 
 Tests:
@@ -111,6 +135,7 @@ Tests:
 - `app/src/test/java/com/sikoro/messengerpro/util/PermissionRationalesTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/util/MessageValidationTest.kt` (new)
+- `app/src/test/java/com/sikoro/messengerpro/data/MessageTimelineTest.kt` (new)
 
 Migrations:
 - `supabase/migrations/20261206000200_message_validation.sql` (new)
@@ -118,7 +143,7 @@ Migrations:
 - `supabase/migrations/20261206000400_onboarding_state_permissions.sql` (new)
 
 Catalogue/tracker/docs:
-- `tools/generate-catalogue.mjs` (`MP-0002` + `MP-0125` overrides only; no acceptance edits)
+- `tools/generate-catalogue.mjs` (status overrides for MP-0002–MP-0006, MP-0107, MP-0125, MP-0132, MP-0137; no acceptance edits)
 - `tools/audit-incomplete.mjs` (new)
 - `tools/validate-rls.mjs` (new)
 - `docs/feature-catalogue.json`, `docs/FEATURES.md`, `docs/INCOMPLETE_FEATURES.md` (generated)
@@ -132,26 +157,26 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=31, IN PROGRESS=2, PLANNED=959, TESTED=8` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 961 not implemented; 992 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=32, IN PROGRESS=1, PLANNED=958, TESTED=9` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 959 not implemented; 991 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
-| GitHub Actions `testDebugUnitTest` | PASS in run **47678438018**; **80 JVM cases across 9 classes** |
-| GitHub Actions `assembleDebug` | PASS in run **47678438018**; `messenger-pro-debug-apk` artifact produced |
-| GitHub Actions catalogue validation | PASS in run **47678438018**
-| GitHub Actions `validate-rls.mjs` | PASS in run **47678438018** |
+| GitHub Actions `testDebugUnitTest` | PASS in run **47678975058**; **91 JVM cases across 10 classes** |
+| GitHub Actions `assembleDebug` | PASS in run **47678975058**; `messenger-pro-debug-apk` artifact produced |
+| GitHub Actions catalogue validation | PASS in run **47678975058**
+| GitHub Actions `validate-rls.mjs` | PASS in run **47678975058** |
 | Live Supabase migration apply / RLS denial / realtime / SMS OTP / AI provider | NOT RUN |
 
 ## GitHub Actions workflow/run status
 
 - Workflow `.github/workflows/android.yml`, jobs `Feature catalogue validation` + `Unit tests and debug APK`
-- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018
+- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058
   - catalogue validation ✓
-  - `testDebugUnitTest` ✓ (80 tests)
+  - `testDebugUnitTest` ✓ (91 tests)
   - `assembleDebug` ✓
-  - `messenger-pro-unit-test-report` ✓ (26,523 bytes; `sha256:362f61712f4725c2961438f36d484f52fcb5118f509f77fdaa0f61fde698a7ea`)
-  - `messenger-pro-debug-apk` ✓ (21,846,334 bytes; `sha256:61ca91917895ca7040ca0e7d4c43608907f21ce270ccc1ccab6adfb129c5af1c`)
-- Earlier MP-0005 evidence: run **47677010578**; MP-0004 evidence: run **47675700024**; MP-0003 evidence: run **47673632632**; MP-0002 evidence: run **47672774734**; MP-0125 evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
+  - `messenger-pro-unit-test-report` ✓ (29,002 bytes; `sha256:fc76592236f2caed108f550353730e9b99267b40d5600c3a07cd36fc28bfec73`)
+  - `messenger-pro-debug-apk` ✓ (21,856,829 bytes; `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93`)
+- Earlier MP-0006 evidence: run **47678438018**; MP-0005 evidence: run **47677010578**; MP-0004 evidence: run **47675700024**; MP-0003 evidence: run **47673632632**; MP-0002 evidence: run **47672774734**; MP-0125 evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
 - Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims
 
@@ -163,7 +188,7 @@ CI:
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 961 features not implemented; 992 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 959 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 

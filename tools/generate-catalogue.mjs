@@ -662,7 +662,18 @@ const statusOverrides = {
   "MP-0106": {
     status: "IMPLEMENTED",
     testStatus: "NOT RUN",
-    evidence: ["app/src/main/java/com/sikoro/messengerpro/ui/ChatsViewModel.kt"],
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/ui/ChatsViewModel.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt",
+    ],
+  },
+  "MP-0107": {
+    status: "IMPLEMENTED",
+    testStatus: "NOT RUN",
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/ChatsViewModel.kt",
+    ],
   },
   "MP-0121": {
     status: "IMPLEMENTED",
@@ -707,9 +718,15 @@ const statusOverrides = {
     evidence: ["app/src/main/java/com/sikoro/messengerpro/ui/screens/ChatScreen.kt"],
   },
   "MP-0132": {
-    status: "IMPLEMENTED",
-    testStatus: "NOT RUN",
-    evidence: ["supabase/migrations/20261206000100_init.sql"],
+    status: "TESTED",
+    testStatus: "PASSED",
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/data/MessageTimeline.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt",
+      "supabase/migrations/20261206000100_init.sql",
+      "app/src/test/java/com/sikoro/messengerpro/data/MessageTimelineTest.kt",
+      "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058",
+    ],
   },
   "MP-0133": {
     status: "IMPLEMENTED",
@@ -725,9 +742,14 @@ const statusOverrides = {
     evidence: ["app/src/main/java/com/sikoro/messengerpro/ui/ChatViewModel.kt"],
   },
   "MP-0137": {
-    status: "IN PROGRESS",
+    status: "IMPLEMENTED",
     testStatus: "NOT RUN",
-    evidence: ["app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt"],
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/MessageTimeline.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/ChatViewModel.kt",
+      "app/src/test/java/com/sikoro/messengerpro/data/MessageTimelineTest.kt",
+    ],
   },
 };
 

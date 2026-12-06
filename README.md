@@ -14,13 +14,13 @@ Messenger Pro is a native Android messaging app with a real Supabase backend and
 | Phone OTP sign-in | **Implemented** | Real `supabase.auth.signInWith(OTP)` and `verifyPhoneOtp`. Requires a Supabase project with an SMS provider. |
 | Profile setup | **Implemented** | Real `profiles` row with RLS. Avatar upload is not built; a direct image URL is accepted. |
 | Direct conversations | **Implemented** | Exact-number discovery, idempotent direct-thread RPC, message send confirmed by the server. |
-| Realtime messages | **In progress** | New inserts in an open chat arrive over Supabase Realtime. Conversation-list realtime and full resync are not built. |
+| Realtime messages | **Implemented** | New inserts in an open chat arrive over Supabase Realtime, the conversation list refreshes on new inserts, and the open timeline resyncs after a reconnect. Long conversations open on the newest page and load earlier pages backwards. |
 | AI router Edge Function | **Implemented, not live-verified** | 20-slot registry, provider adapters, fallback and cooldown. Returns 503 until an operator configures keys and verifies slots. |
 | AI assistant UI | **Planned** | The AI tab explains that it is planned. |
 | Calls / communities / vault / hidden chats | **Planned** | Present in the catalogue only. |
 | End-to-end encryption | **Not claimed** | Data is protected in transit and by RLS. No E2E key lifecycle exists. |
-| Automated tests | **Passing in CI** | 80 JVM cases across 9 classes (phone normalization, error mapping, group validation, message validation, onboarding state/validation, onboarding backend contract, onboarding authorization, permission rationales, onboarding sync states). [Green run 47678438018](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018) uploaded both the test report and the APK. |
-| Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a`). Builds continue when the phone is offline. |
+| Automated tests | **Passing in CI** | 91 JVM cases across 10 classes (phone normalization, error mapping, group validation, message validation, message timeline ordering/pagination, onboarding state/validation, onboarding backend contract, onboarding authorization, permission rationales, onboarding sync states). [Green run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058) uploaded both the test report and the APK. |
+| Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,856,829 bytes, `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93`). Builds continue when the phone is offline. |
 
 The authoritative status for each feature is in [`docs/feature-catalogue.json`](docs/feature-catalogue.json). Statuses are changed only when evidence is attached. See [`docs/STATUS.md`](docs/STATUS.md).
 
@@ -40,6 +40,7 @@ If Supabase is not configured, the app shows a configuration screen. It never in
 
 - Group creation UI, communities, channels, broadcast lists
 - Media, voice notes, stickers, location sharing
+- Sender-facing read/delivery receipts and typing indicators (the app sends a read marker; no receipt UI)
 - Calls and WebRTC signaling
 - Hidden chats, hidden contacts and the vault
 - Notification delivery and background sync/outbox
