@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** Validate the generated Messenger Pro catalogue. Run in CI before any build. */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
@@ -33,6 +33,15 @@ for (const [index, feature] of catalogue.features.entries()) {
   if (!allowedTestStatuses.has(feature.testStatus)) errors.push(`${feature.id}: invalid testStatus ${feature.testStatus}`);
   if (feature.status !== "PLANNED" && (!Array.isArray(feature.evidence) || feature.evidence.length < 1)) {
     errors.push(`${feature.id}: ${feature.status} requires evidence`);
+  }
+  if (Array.isArray(feature.evidence)) {
+    for (const item of feature.evidence) {
+      if (typeof item !== "string" || item.trim() === "") {
+        errors.push(`${feature.id}: evidence entries must be non-empty strings`);
+      } else if (!/^https:\/\//.test(item) && !existsSync(resolve(ROOT, item))) {
+        errors.push(`${feature.id}: evidence path does not exist: ${item}`);
+      }
+    }
   }
   if (["TESTED", "VERIFIED LIVE"].includes(feature.status) && feature.testStatus !== "PASSED") {
     errors.push(`${feature.id}: ${feature.status} requires testStatus PASSED`);

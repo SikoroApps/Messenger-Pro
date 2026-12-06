@@ -9,14 +9,14 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Measure | Value |
 | --- | --- |
 | Catalogue features | 1,000 |
-| `IMPLEMENTED` | 33 |
+| `IMPLEMENTED` | 31 |
 | `IN PROGRESS` | 2 |
 | `PLANNED` | 965 |
-| `TESTED` | 0 |
+| `TESTED` | 2 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 16 JVM test cases across 2 test classes |
-| Unit tests passed in CI | Pending first workflow run |
-| Debug APK built in CI | Pending first workflow run |
+| Unit tests written | 17 JVM test cases across 2 test classes |
+| Unit tests passed in CI | Yes — [run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -30,7 +30,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Welcome/entry UI | Done | None | No | `ui/screens/WelcomeScreen.kt`, `MessengerProApp.kt` |
 | Configuration guard | Done | None | No | `data/SupabaseProvider.kt`, `ui/screens/ConfigurationScreen.kt` |
 | Country picker | Done (41 countries) | None | No | `util/Countries.kt`, `AuthScreens.kt` |
-| Phone normalization | Done | JVM tests written | No | `util/PhoneNumbers.kt`, `PhoneNumbersTest.kt` |
+| Phone normalization | Done | JVM tests pass in CI | No | `util/PhoneNumbers.kt`, `PhoneNumbersTest.kt`, run 47645539497 |
 | SMS OTP request | Done | None | No | `data/AuthRepository.kt` |
 | OTP verification | Done | None | No | `data/AuthRepository.kt`, `AuthViewModel.kt` |
 | Profile creation | Done | None | No | `ProfileRepository.kt`, `ProfileSetupViewModel.kt`, SQL |
@@ -39,11 +39,11 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Message send | Done | None | No | `ChatRepository.sendMessage`, `messages` RLS |
 | Ordered timeline | Done | None | No | `message_feed`, `ChatScreen.kt` |
 | Open-chat realtime inserts | Partial | None | No | `ChatRepository.messageEvents` |
-| Error mapping | Done | JVM tests written | No | `UserFacingError.kt`, `UserFacingErrorTest.kt` |
+| Error mapping | Done | JVM tests pass in CI | No | `UserFacingError.kt`, `UserFacingErrorTest.kt`, run 47645539497 |
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Configured | N/A | Pending | `.github/workflows/android.yml` |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47645539497, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -68,16 +68,21 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 
 ### Marked `IMPLEMENTED`
 
-MP-0001, MP-0011, MP-0021, MP-0023, MP-0025, MP-0026, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0106, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136.
+MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045, MP-0046, MP-0051–MP-0056, MP-0101–MP-0106, MP-0121–MP-0124, MP-0126, MP-0131–MP-0133, MP-0136.
+
+### Marked `TESTED`
+
+- MP-0025 — phone-number validation; `PhoneNumbersTest.kt` passes in CI ([run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497)). Unit-level boundary coverage; live SMS/Supabase validation is not claimed.
+- MP-0026 — error/empty/offline messaging; `UserFacingErrorTest.kt` passes in CI. Client error mapping only; backend denial tests are not yet attached.
 
 ### Marked `IN PROGRESS`
 
-- MP-0030 — tests exist but have not passed in CI yet.
+- MP-0030 — partial boundary tests pass in CI, but the required test matrix (primary success, negative denial, backend-failure, evidence with run id) is not complete.
 - MP-0137 — realtime inserts work; reconnect/resync and inbox realtime are incomplete.
 
-### Why nothing is `TESTED` yet
+### About `TESTED`
 
-`TESTED` requires a recorded passing run. The JVM tests are written, but the first GitHub Actions run is the gate. Once it is green, the relevant test-aspect features can advance, with the workflow URL attached as evidence.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0025 and MP-0026 are limited to unit-level coverage of the listed code.
 
 ### Why nothing is `VERIFIED LIVE`
 
@@ -85,12 +90,13 @@ No real Supabase project has been linked, no SMS provider has been exercised and
 
 ## Next evidence to collect
 
-1. GitHub Actions run URL + APK artifact for the first green build.
-2. Supabase migration application log.
-3. Two-account phone OTP sign-in with real SMS.
-4. Profile creation screenshots/records.
-5. Direct chat send/receive and realtime insert evidence.
-6. RLS denial evidence from the second account.
-7. AI router 503 response before configuration, then a 200 from one verified provider.
+1. ✅ GitHub Actions run URL + APK artifact for first green build ([run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497)).
+2. Unit test report artifact (`messenger-pro-unit-test-report`) on subsequent green runs.
+3. Supabase migration application log.
+4. Two-account phone OTP sign-in with real SMS.
+5. Profile creation screenshots/records.
+6. Direct chat send/receive and realtime insert evidence.
+7. RLS denial evidence from the second account.
+8. AI router 503 response before configuration, then a 200 from one verified provider.
 
 Attach these to the relevant catalogue entries when available. Do not advance a status based on code inspection alone.

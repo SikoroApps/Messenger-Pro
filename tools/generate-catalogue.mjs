@@ -441,6 +441,8 @@ for (const phase of phases) {
 // has passed, and nothing is marked VERIFIED LIVE until the configured
 // Supabase project has been exercised with recorded evidence.
 // ---------------------------------------------------------------------------
+const CI_RUN = "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497";
+
 const statusOverrides = {
   "MP-0001": {
     status: "IMPLEMENTED",
@@ -472,25 +474,30 @@ const statusOverrides = {
     evidence: ["app/src/main/java/com/sikoro/messengerpro/data/AuthRepository.kt"],
   },
   "MP-0025": {
-    status: "IMPLEMENTED",
-    testStatus: "NOT RUN",
+    status: "TESTED",
+    testStatus: "PASSED",
     evidence: [
       "app/src/main/java/com/sikoro/messengerpro/util/PhoneNumbers.kt",
       "app/src/test/java/com/sikoro/messengerpro/util/PhoneNumbersTest.kt",
+      CI_RUN,
     ],
   },
   "MP-0026": {
-    status: "IMPLEMENTED",
-    testStatus: "NOT RUN",
+    status: "TESTED",
+    testStatus: "PASSED",
     evidence: [
       "app/src/main/java/com/sikoro/messengerpro/data/UserFacingError.kt",
       "app/src/test/java/com/sikoro/messengerpro/data/UserFacingErrorTest.kt",
+      CI_RUN,
     ],
   },
   "MP-0030": {
     status: "IN PROGRESS",
     testStatus: "NOT RUN",
-    evidence: ["app/src/test/java/com/sikoro/messengerpro/util/PhoneNumbersTest.kt"],
+    evidence: [
+      "app/src/test/java/com/sikoro/messengerpro/util/PhoneNumbersTest.kt",
+      CI_RUN,
+    ],
   },
   "MP-0031": {
     status: "IMPLEMENTED",

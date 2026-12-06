@@ -19,8 +19,8 @@ Messenger Pro is a native Android messaging app with a real Supabase backend and
 | AI assistant UI | **Planned** | The AI tab explains that it is planned. |
 | Calls / communities / vault / hidden chats | **Planned** | Present in the catalogue only. |
 | End-to-end encryption | **Not claimed** | Data is protected in transit and by RLS. No E2E key lifecycle exists. |
-| Automated tests | **Written, CI-gated** | JVM tests for phone normalization and error mapping. First CI run is the evidence gate. |
-| Debug APK | **Built by CI** | Downloaded from the GitHub Actions artifact. Builds continue when the phone is offline. |
+| Automated tests | **Passing in CI** | 17 JVM cases across 2 classes (phone normalization, error mapping). [Green run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497) uploaded both the test report and the APK. |
+| Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a`). Builds continue when the phone is offline. |
 
 The authoritative status for each feature is in [`docs/feature-catalogue.json`](docs/feature-catalogue.json). Statuses are changed only when evidence is attached. See [`docs/STATUS.md`](docs/STATUS.md).
 
@@ -100,8 +100,9 @@ Only the public anon key belongs in the app. Never put the service-role key, an 
 
 1. validates the 1,000-feature catalogue;
 2. runs `testDebugUnitTest`;
-3. runs `assembleDebug`;
-4. uploads `messenger-pro-debug-apk`.
+3. uploads `messenger-pro-unit-test-report` (HTML report + JUnit XML);
+4. runs `assembleDebug`;
+5. uploads `messenger-pro-debug-apk`.
 
 Add repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY` to produce an APK that can talk to your project. Without them the APK still builds and shows the configuration screen.
 
