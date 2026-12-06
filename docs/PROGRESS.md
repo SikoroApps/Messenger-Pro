@@ -23,15 +23,15 @@ Last updated: 2026-12-06
 
 | Status | Count |
 | --- | ---: |
-| `PLANNED` | 958 |
+| `PLANNED` | 957 |
 | `IN PROGRESS` | 1 |
 | `IMPLEMENTED` | 32 |
-| `TESTED` | 9 |
+| `TESTED` | 10 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **959**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **958**. Not-fully-tested count = **990** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
 
@@ -44,6 +44,13 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - Welcome/auth flow now uses persisted state: returning users skip the intro and go to phone entry
   - `supabase/migrations/20261206000300_onboarding_state.sql`: idempotent table + explicit nullability/defaults + indexes on `welcome_seen`, `lifecycle`, `updated_at` + `updated_at` trigger + least-privilege RLS (select/insert/update/delete own row only)
   - `OnboardingStateValidationTest`: 9 JVM cases; CI run **47672774734** green; migration and live remote merge are **not** claimed live-applied
+
+- **MP-0007** — Brand and welcome experience — Real-time and background behavior → `TESTED` / `PASSED`, not live-verified.
+  - `OnboardingRepository.onboardingStateEvents`: cold realtime channel for the caller's own row; RLS limits delivery, cancel unsubscribes
+  - `OnboardingReconciler`: pure newest-row merge, per-owner dedupe, never regresses `completed` to `active` from stale data
+  - `OnboardingViewModel`: subscribes after sign-in, reconciles realtime rows, resyncs on offline→online transitions, cancels on sign-out
+  - `OnboardingCompletionWorker`: WorkManager one-shot retry with `NetworkType.CONNECTED`, exponential 30s backoff, 3-attempt cap and unique work name
+  - `OnboardingReconcilerTest`: 8 JVM cases; CI run **47679764507** green; live realtime delivery and real airplane-mode reconnect are **not** claimed
 
 - **MP-0006** — Brand and welcome experience — Error, loading, empty and offline states → `TESTED` / `PASSED`, not live-verified.
   - `OnboardingSyncState` + `OnboardingSyncPolicy`: `LocalOnly`, `Syncing`, `Synced`, `Queued`, `Failed` with specific messages and retry/dismiss labels
@@ -112,6 +119,8 @@ Application/code:
 - `app/src/main/java/com/sikoro/messengerpro/data/OnboardingSyncState.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/data/PendingOnboardingCompletionStore.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/data/NetworkStatus.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/data/OnboardingReconciler.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/data/OnboardingCompletionWorker.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/util/PermissionRationales.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/ui/components/PermissionRationaleDialog.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/ui/components/OnboardingSyncBanner.kt` (new)
@@ -134,6 +143,7 @@ Tests:
 - `app/src/test/java/com/sikoro/messengerpro/data/OnboardingAuthorizationTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/util/PermissionRationalesTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt` (new)
+- `app/src/test/java/com/sikoro/messengerpro/data/OnboardingReconcilerTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/util/MessageValidationTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/data/MessageTimelineTest.kt` (new)
 
@@ -143,7 +153,7 @@ Migrations:
 - `supabase/migrations/20261206000400_onboarding_state_permissions.sql` (new)
 
 Catalogue/tracker/docs:
-- `tools/generate-catalogue.mjs` (status overrides for MP-0002–MP-0006, MP-0107, MP-0125, MP-0132, MP-0137; no acceptance edits)
+- `tools/generate-catalogue.mjs` (status overrides for MP-0002–MP-0007, MP-0107, MP-0125, MP-0132, MP-0137; no acceptance edits)
 - `tools/audit-incomplete.mjs` (new)
 - `tools/validate-rls.mjs` (new)
 - `docs/feature-catalogue.json`, `docs/FEATURES.md`, `docs/INCOMPLETE_FEATURES.md` (generated)
@@ -157,25 +167,25 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=32, IN PROGRESS=1, PLANNED=958, TESTED=9` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 959 not implemented; 991 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=32, IN PROGRESS=1, PLANNED=957, TESTED=10` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 958 not implemented; 990 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
-| GitHub Actions `testDebugUnitTest` | PASS in run **47678975058**; **91 JVM cases across 10 classes** |
-| GitHub Actions `assembleDebug` | PASS in run **47678975058**; `messenger-pro-debug-apk` artifact produced |
-| GitHub Actions catalogue validation | PASS in run **47678975058**
-| GitHub Actions `validate-rls.mjs` | PASS in run **47678975058** |
+| GitHub Actions `testDebugUnitTest` | PASS in run **47679764507**; **99 JVM cases across 11 classes** |
+| GitHub Actions `assembleDebug` | PASS in run **47679764507**; `messenger-pro-debug-apk` artifact produced |
+| GitHub Actions catalogue validation | PASS in run **47679764507**
+| GitHub Actions `validate-rls.mjs` | PASS in run **47679764507** |
 | Live Supabase migration apply / RLS denial / realtime / SMS OTP / AI provider | NOT RUN |
 
 ## GitHub Actions workflow/run status
 
 - Workflow `.github/workflows/android.yml`, jobs `Feature catalogue validation` + `Unit tests and debug APK`
-- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058
+- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507
   - catalogue validation ✓
-  - `testDebugUnitTest` ✓ (91 tests)
+  - `testDebugUnitTest` ✓ (99 tests)
   - `assembleDebug` ✓
-  - `messenger-pro-unit-test-report` ✓ (29,002 bytes; `sha256:fc76592236f2caed108f550353730e9b99267b40d5600c3a07cd36fc28bfec73`)
-  - `messenger-pro-debug-apk` ✓ (21,856,829 bytes; `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93`)
+  - `messenger-pro-unit-test-report` ✓ (31,207 bytes; `sha256:6825b5e311c969edb291e108d8ef5b18d1ef6951a23add1f778017fd97d81b00`)
+  - `messenger-pro-debug-apk` ✓ (21,865,426 bytes; `sha256:aaf617ad4a8bfa312bb1665984782dee2ffa47abadbe015f1ce6d6e0ec4553b0`)
 - Earlier MP-0006 evidence: run **47678438018**; MP-0005 evidence: run **47677010578**; MP-0004 evidence: run **47675700024**; MP-0003 evidence: run **47673632632**; MP-0002 evidence: run **47672774734**; MP-0125 evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
 - Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims
@@ -188,12 +198,12 @@ CI:
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 959 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 958 features not implemented; 990 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 
-**Next incomplete (not implemented), dependency order: `MP-0007`.**
+**Next incomplete (not implemented), dependency order: `MP-0008`.**
 
-`MP-0007` — *Brand and welcome experience — Real-time and background behavior* (depends on `MP-0006`, now `TESTED`).
+`MP-0008` — *Brand and welcome experience — Accessibility and localization* (depends on `MP-0007`, now `TESTED`).
 
-Next task: make onboarding state converge in real time without manual refresh, resync on reconnect without duplicate/stale rows, and keep background work bounded/cancellable; cannot mark `VERIFIED` without a live Supabase realtime test.
+Next task: audit every welcome/onboarding interactive element for content descriptions, 48dp touch targets, font scaling, dark mode, RTL and small/large screens, and externalize user-facing strings; cannot mark `VERIFIED` without device/screenshot evidence.

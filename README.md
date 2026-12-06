@@ -19,8 +19,8 @@ Messenger Pro is a native Android messaging app with a real Supabase backend and
 | AI assistant UI | **Planned** | The AI tab explains that it is planned. |
 | Calls / communities / vault / hidden chats | **Planned** | Present in the catalogue only. |
 | End-to-end encryption | **Not claimed** | Data is protected in transit and by RLS. No E2E key lifecycle exists. |
-| Automated tests | **Passing in CI** | 91 JVM cases across 10 classes (phone normalization, error mapping, group validation, message validation, message timeline ordering/pagination, onboarding state/validation, onboarding backend contract, onboarding authorization, permission rationales, onboarding sync states). [Green run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058) uploaded both the test report and the APK. |
-| Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,856,829 bytes, `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93`). Builds continue when the phone is offline. |
+| Automated tests | **Passing in CI** | 99 JVM cases across 11 classes (phone normalization, error mapping, group validation, message validation, message timeline ordering/pagination, onboarding state/validation, onboarding backend contract, onboarding authorization, permission rationales, onboarding sync states, onboarding reconciliation). [Green run 47679764507](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507) uploaded both the test report and the APK. |
+| Debug APK | **Built by CI** | `messenger-pro-debug-apk` artifact (21,865,426 bytes, `sha256:aaf617ad4a8bfa312bb1665984782dee2ffa47abadbe015f1ce6d6e0ec4553b0`). Builds continue when the phone is offline. |
 
 The authoritative status for each feature is in [`docs/feature-catalogue.json`](docs/feature-catalogue.json). Statuses are changed only when evidence is attached. See [`docs/STATUS.md`](docs/STATUS.md).
 

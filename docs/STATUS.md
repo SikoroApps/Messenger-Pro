@@ -11,12 +11,12 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Catalogue features | 1,000 |
 | `IMPLEMENTED` | 32 |
 | `IN PROGRESS` | 1 |
-| `PLANNED` | 958 |
-| `TESTED` | 9 |
+| `PLANNED` | 957 |
+| `TESTED` | 10 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 91 JVM test cases across 10 test classes |
-| Unit tests passed in CI | Yes — [run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,856,829 bytes, `sha256:4e4a81aa71ef14d07d6c779335885401b09b37782dd7f8b33e52392ef3342c93` |
+| Unit tests written | 99 JVM test cases across 11 test classes |
+| Unit tests passed in CI | Yes — [run 47679764507](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,865,426 bytes, `sha256:aaf617ad4a8bfa312bb1665984782dee2ffa47abadbe015f1ce6d6e0ec4553b0` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -29,6 +29,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | --- | --- | --- | --- | --- |
 | Welcome/entry UI | Done | JVM tests pass in CI | No | `ui/screens/WelcomeScreen.kt`, `MessengerProApp.kt`, run 47672774734 |
 | Onboarding state persistence | Done (device cache + remote row) | JVM tests pass in CI | No | `data/Onboarding*.kt`, `ui/OnboardingViewModel.kt`, migration `20261206000300_onboarding_state.sql`, run 47672774734 |
+| Onboarding realtime/reconnect | Done (owner-scoped realtime + reconciler) | JVM tests pass in CI | No | `OnboardingRepository.kt`, `OnboardingReconciler.kt`, `OnboardingCompletionWorker.kt`, run 47679764507 |
 | Configuration guard | Done | None | No | `data/SupabaseProvider.kt`, `ui/screens/ConfigurationScreen.kt` |
 | Country picker | Done (41 countries) | None | No | `util/Countries.kt`, `AuthScreens.kt` |
 | Phone normalization | Done | JVM tests pass in CI | No | `util/PhoneNumbers.kt`, `PhoneNumbersTest.kt`, run 47645539497 |
@@ -45,7 +46,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47678975058, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47679764507, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -74,6 +75,8 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### Marked `TESTED`
 
+- MP-0007 — onboarding realtime/reconnect and bounded background retry; `OnboardingReconcilerTest.kt` passes in CI ([run 47679764507](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507)). Newest-row reconciliation cannot duplicate or regress completed state, realtime is owner-scoped by RLS, and the offline retry is a network-constrained WorkManager job with exponential backoff and an attempt cap; live realtime/airplane-mode behavior is **not** claimed.
+
 - MP-0132 — message timeline data model, ordering and pagination; `MessageTimelineTest.kt` passes in CI ([run 47678975058](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678975058)). De-duplicates realtime inserts and page-boundary rows by id, keeps server order with a deterministic tie-break, and ends pagination when a page adds nothing new; live Supabase keyset/realtime behavior is **not** claimed live-verified.
 
 - MP-0006 — onboarding error/loading/empty/offline states; `OnboardingSyncPolicyTest.kt` passes in CI ([run 47678438018](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47678438018)). Queued offline completion is never shown as completed, and every visible failure has retry or dismiss; no live connectivity/offline test claimed.
@@ -97,7 +100,7 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### About `TESTED`
 
-`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0005, MP-0006, MP-0025, MP-0026, MP-0125 and MP-0132 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0003, MP-0004, MP-0005, MP-0006, MP-0007, MP-0025, MP-0026, MP-0125 and MP-0132 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
 
 ### Why nothing is `VERIFIED LIVE`
 
