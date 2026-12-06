@@ -14,8 +14,8 @@ This is the honest state of the repository. It is intentionally narrower than th
 | `PLANNED` | 965 |
 | `TESTED` | 2 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 17 JVM test cases across 2 test classes |
-| Unit tests passed in CI | Yes — [run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497) |
+| Unit tests written | 27 JVM test cases across 3 test classes |
+| Unit tests passed in CI | Yes — [run 47651079063](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47651079063) |
 | Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
