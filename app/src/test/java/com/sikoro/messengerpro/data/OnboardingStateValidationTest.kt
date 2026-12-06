@@ -3,7 +3,9 @@ package com.sikoro.messengerpro.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlinx.serialization.json.Json
 
 class OnboardingStateValidationTest {
     @Test fun `valid input accepted`() {
@@ -27,5 +29,15 @@ class OnboardingStateValidationTest {
     @Test fun `in memory store save load clear compatible`() {
         val store=InMemoryOnboardingStateStore(); val state=OnboardingState(userId="u", welcomeSeen=true, entryPoint="phone", navigationRoute="home", createdAt="2026-01-01T00:00:00Z", updatedAt="2026-01-01T00:00:00Z")
         store.save(state); assertEquals(state, store.load("u")); store.clear("u"); assertNull(store.load("u"))
+    }
+    @Test fun `cache json tolerates unknown future fields and missing defaults`() {
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val decoded = json.decodeFromString<OnboardingState>(
+            """{"user_id":"u","welcome_seen":true,"future_field":"ignored"}""",
+        )
+        assertEquals("u", decoded.userId)
+        assertTrue(decoded.welcomeSeen)
+        assertEquals("active", decoded.lifecycle)
+        assertNull(decoded.entryPoint)
     }
 }

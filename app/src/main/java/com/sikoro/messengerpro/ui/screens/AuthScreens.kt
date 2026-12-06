@@ -56,6 +56,8 @@ import com.sikoro.messengerpro.util.supportedCountries
 fun AuthFlow(
     notice: String?,
     state: AuthUiState,
+    startAtPhoneEntry: Boolean = false,
+    onWelcomeContinue: () -> Unit = {},
     onSelectCountry: (Country) -> Unit,
     onPhoneChange: (String) -> Unit,
     onOtpChange: (String) -> Unit,
@@ -65,10 +67,16 @@ fun AuthFlow(
     onBackToPhone: () -> Unit,
     onClearError: () -> Unit,
 ) {
-    var showPhoneEntry by remember { mutableStateOf(false) }
+    var showPhoneEntry by remember(startAtPhoneEntry) { mutableStateOf(startAtPhoneEntry) }
 
     if (!showPhoneEntry) {
-        WelcomeScreen(notice = notice, onContinue = { showPhoneEntry = true })
+        WelcomeScreen(
+            notice = notice,
+            onContinue = {
+                onWelcomeContinue()
+                showPhoneEntry = true
+            },
+        )
         return
     }
 

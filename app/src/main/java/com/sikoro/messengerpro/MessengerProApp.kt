@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.navigation.navArgument
 import com.sikoro.messengerpro.data.Profile
 import com.sikoro.messengerpro.data.SupabaseProvider
 import com.sikoro.messengerpro.ui.AuthViewModel
+import com.sikoro.messengerpro.ui.OnboardingViewModel
 import com.sikoro.messengerpro.ui.ProfileSetupViewModel
 import com.sikoro.messengerpro.ui.RootState
 import com.sikoro.messengerpro.ui.RootViewModel
@@ -50,26 +52,38 @@ fun MessengerProApp() {
     }
 
     val rootViewModel: RootViewModel = viewModel()
+    val onboardingViewModel: OnboardingViewModel = viewModel()
     val state by rootViewModel.state.collectAsStateWithLifecycle()
 
     MessengerProTheme {
         when (val current = state) {
             RootState.Loading -> SplashScreen()
             RootState.NotConfigured -> ConfigurationScreen()
-            is RootState.SignedOut -> AuthFlowContainer(notice = current.notice)
+            is RootState.SignedOut -> AuthFlowContainer(
+                notice = current.notice,
+                onboardingViewModel = onboardingViewModel,
+            )
             is RootState.ProfileRequired -> {
                 val profileViewModel: ProfileSetupViewModel = viewModel()
                 ProfileSetupScreen(
                     userId = current.userId,
                     phone = current.phone,
                     viewModel = profileViewModel,
-                    onSaved = rootViewModel::profileSaved,
+                    onSaved = { profile ->
+                        rootViewModel.profileSaved(profile)
+                        onboardingViewModel.markCompleted(profile.id)
+                    },
                 )
             }
-            is RootState.SignedIn -> MainNavigation(
-                profile = current.profile,
-                onSignOut = rootViewModel::signOut,
-            )
+            is RootState.SignedIn -> {
+                LaunchedEffect(current.profile.id) {
+                    onboardingViewModel.onSignedIn(current.profile.id)
+                }
+                MainNavigation(
+                    profile = current.profile,
+                    onSignOut = rootViewModel::signOut,
+                )
+            }
             is RootState.Failure -> FailureScreen(
                 message = current.message,
                 onRetry = rootViewModel::retry,
@@ -80,12 +94,15 @@ fun MessengerProApp() {
 }
 
 @Composable
-private fun AuthFlowContainer(notice: String?) {
+private fun AuthFlowContainer(notice: String?, onboardingViewModel: OnboardingViewModel) {
     val authViewModel: AuthViewModel = viewModel()
     val state by authViewModel.state.collectAsStateWithLifecycle()
+    val welcomeSeen by onboardingViewModel.welcomeSeen.collectAsStateWithLifecycle()
     AuthFlow(
         notice = notice,
         state = state,
+        startAtPhoneEntry = welcomeSeen,
+        onWelcomeContinue = onboardingViewModel::markWelcomeSeen,
         onSelectCountry = authViewModel::selectCountry,
         onPhoneChange = authViewModel::updatePhone,
         onOtpChange = authViewModel::updateOtp,
