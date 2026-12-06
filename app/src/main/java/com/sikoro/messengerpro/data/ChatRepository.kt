@@ -1,5 +1,7 @@
 package com.sikoro.messengerpro.data
 
+import com.sikoro.messengerpro.util.GroupValidation
+
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.realtime.PostgresAction
@@ -9,6 +11,8 @@ import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -78,6 +82,25 @@ class ChatRepository {
                 parameters = buildJsonObject { put("other_user", otherUserId) },
             )
             .decodeAs()
+
+    /**
+     * Create a real group conversation via `public.create_group`. The caller
+     * supplies group title (validated 2-120 after trimming) and member ids;
+     * the backend re-checks auth, excludes self, and skips blocked members.
+     * Returns the new conversation id. No client-side fake group is created.
+     */
+    suspend fun createGroup(title: String, memberIds: List<String>): String {
+        val safeTitle = GroupValidation.requireValidTitle(title)
+        return postgrest
+            .rpc(
+                function = "create_group",
+                parameters = buildJsonObject {
+                    put("group_title", safeTitle)
+                    put("member_ids", JsonArray(memberIds.map { JsonPrimitive(it) }))
+                },
+            )
+            .decodeAs()
+    }
 
     fun messageEvents(conversationId: String): Flow<Message> = channelFlow {
         val channel = realtime.channel("messages:$conversationId")
