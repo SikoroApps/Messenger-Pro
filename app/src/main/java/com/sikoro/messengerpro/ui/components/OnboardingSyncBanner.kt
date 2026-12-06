@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,7 +21,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sikoro.messengerpro.R
 import com.sikoro.messengerpro.data.OnboardingSyncPolicy
 import com.sikoro.messengerpro.data.OnboardingSyncState
 
@@ -35,7 +38,13 @@ fun OnboardingSyncBanner(
     onDismiss: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val message = OnboardingSyncPolicy.statusMessage(state) ?: return
+    val messageRes = OnboardingSyncPolicy.statusMessageRes(state)
+    val message = when {
+        messageRes != null -> stringResource(messageRes)
+        state is OnboardingSyncState.Failed -> state.message
+        else -> return
+    }
+    val retryLabelRes = OnboardingSyncPolicy.retryLabelRes(state)
     val isError = state is OnboardingSyncState.Failed
     val container =
         if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer
@@ -76,13 +85,13 @@ fun OnboardingSyncBanner(
                 )
                 if (!OnboardingSyncPolicy.isBusy(state)) {
                     Text(
-                        text = "Nothing is shown as complete until the server confirms it.",
+                        text = stringResource(R.string.onboarding_nothing_completed),
                         style = MaterialTheme.typography.labelSmall,
                         color = content.copy(alpha = 0.8f),
                     )
                 }
             }
-            OnboardingSyncPolicy.retryLabel(state)?.let { label ->
+            if (retryLabelRes != null) {
                 TextButton(
                     onClick = {
                         if (state is OnboardingSyncState.Failed && !state.retryable) {
@@ -91,8 +100,9 @@ fun OnboardingSyncBanner(
                             onRetry()
                         }
                     },
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text(label, color = content)
+                    Text(stringResource(retryLabelRes), color = content)
                 }
             }
         }

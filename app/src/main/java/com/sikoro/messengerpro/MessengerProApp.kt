@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,7 +28,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sikoro.messengerpro.data.Profile
-import com.sikoro.messengerpro.data.OnboardingSyncPolicy
 import com.sikoro.messengerpro.data.OnboardingSyncState
 import com.sikoro.messengerpro.data.SupabaseProvider
 import com.sikoro.messengerpro.ui.AuthViewModel
@@ -102,11 +102,12 @@ private fun AuthFlowContainer(notice: String?, onboardingViewModel: OnboardingVi
     val state by authViewModel.state.collectAsStateWithLifecycle()
     val welcomeSeen by onboardingViewModel.welcomeSeen.collectAsStateWithLifecycle()
     val onboardingSync by onboardingViewModel.syncState.collectAsStateWithLifecycle()
+    val emptyGuidance = stringResource(R.string.onboarding_empty_guidance)
     AuthFlow(
         notice = notice,
         state = state,
         startAtPhoneEntry = welcomeSeen,
-        welcomeGuidance = OnboardingSyncPolicy.EMPTY_GUIDANCE
+        welcomeGuidance = emptyGuidance
             .takeIf { onboardingSync is OnboardingSyncState.LocalOnly },
         onWelcomeContinue = onboardingViewModel::markWelcomeSeen,
         onSelectCountry = authViewModel::selectCountry,

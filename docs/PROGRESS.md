@@ -23,15 +23,15 @@ Last updated: 2026-12-06
 
 | Status | Count |
 | --- | ---: |
-| `PLANNED` | 957 |
+| `PLANNED` | 956 |
 | `IN PROGRESS` | 1 |
-| `IMPLEMENTED` | 33 |
+| `IMPLEMENTED` | 34 |
 | `TESTED` | 9 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **958**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **957**. Not-fully-tested count = **991** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
 
@@ -52,6 +52,14 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
   - `OnboardingCompletionWorker`: WorkManager one-shot retry with `NetworkType.CONNECTED`, exponential 30s backoff, 3-attempt cap and unique work name
   - `OnboardingReconcilerTest`: 8 JVM cases pass in CI run **47679764507**; this covers only the pure reconciliation rule, so the feature stays `IMPLEMENTED`: realtime delivery, reconnect and WorkManager execution are **not** JVM-tested and live behavior is **not** claimed
   - Known gap: the retry is bounded and cancellable but has no explicit battery constraint, while the acceptance criterion asks for battery-aware background work
+
+- **MP-0008** — Brand and welcome experience — Accessibility and localization → `IMPLEMENTED`, not tested.
+  - `strings.xml`: 65 user-facing strings covering the welcome screen, phone entry, OTP, profile setup, the sync banner, the permission dialog and error dismissal; every screen-level literal in `WelcomeScreen`, `AuthScreens`, `ProfileSetupScreen`, `OnboardingSyncBanner`, `PermissionRationaleDialog`, `ErrorBanner` and the empty-onboarding guidance now resolves through `stringResource`
+  - `OnboardingSyncPolicy` now exposes `@StringRes` ids (`statusMessageRes`, `retryLabelRes`) resolved by the banner; `OnboardingSyncPolicyTest` was updated to assert resource ids instead of English labels
+  - Decorative icons are `contentDescription=null`; interactive controls carry labels (`Back`, `Choose country`, `Dismiss error`, `Got it`, `%1$s profile photo`)
+  - Touch targets are at least 48dp (buttons 54–56dp, icon buttons 48dp, the permissions link and banner retry are 48dp tall); welcome, phone and OTP screens scroll
+  - Not device-verified: font scaling, contrast, dark mode and RTL have no screenshot or screenshot-assertion evidence
+  - Known gap: `PermissionRationales` (MP-0004) explanation text and the MP-0006 failure-detail messages remain non-localized constants
 
 - **MP-0006** — Brand and welcome experience — Error, loading, empty and offline states → `TESTED` / `PASSED`, not live-verified.
   - `OnboardingSyncState` + `OnboardingSyncPolicy`: `LocalOnly`, `Syncing`, `Synced`, `Queued`, `Failed` with specific messages and retry/dismiss labels
@@ -168,8 +176,8 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=33, IN PROGRESS=1, PLANNED=957, TESTED=9` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 958 not implemented; 991 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=34, IN PROGRESS=1, PLANNED=956, TESTED=9` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 957 not implemented; 991 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
 | GitHub Actions `testDebugUnitTest` | PASS in run **47679764507**; **99 JVM cases across 11 classes** |
@@ -199,12 +207,12 @@ CI:
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 958 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 957 features not implemented; 991 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 
-**Next incomplete (not implemented), dependency order: `MP-0008`.**
+**Next incomplete (not implemented), dependency order: `MP-0009`.**
 
-`MP-0008` — *Brand and welcome experience — Accessibility and localization* (depends on `MP-0007`, now `IMPLEMENTED`).
+`MP-0009` — *Brand and welcome experience — Security, privacy and abuse resistance* (depends on `MP-0003` and `MP-0004`, both `TESTED`).
 
-Next task: audit every welcome/onboarding interactive element for content descriptions, 48dp touch targets, font scaling, dark mode, RTL and small/large screens, and externalize user-facing strings; cannot mark `VERIFIED` without device/screenshot evidence.
+Next task: document onboarding-state threats with mitigations and residual risk, audit-log security-relevant actions without sensitive payloads, and add a negative test proving an unauthorized actor is denied; cannot mark `VERIFIED` without live-supabase or multi-account evidence.

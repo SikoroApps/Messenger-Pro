@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -21,9 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sikoro.messengerpro.R
 import com.sikoro.messengerpro.data.Profile
 import com.sikoro.messengerpro.ui.ProfileSetupViewModel
 import com.sikoro.messengerpro.ui.components.AppBackground
@@ -56,17 +59,17 @@ fun ProfileSetupScreen(
             Spacer(Modifier.height(10.dp))
             BrandMark(size = 72.dp)
             Text(
-                text = "Create your profile",
+                text = stringResource(R.string.profile_create_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = phone ?: "Your verified phone number",
+                text = phone ?: stringResource(R.string.profile_phone_fallback),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Avatar(
-                name = state.displayName.ifBlank { "You" },
+                name = state.displayName.ifBlank { stringResource(R.string.profile_avatar_fallback) },
                 url = state.avatarUrl.ifBlank { null },
                 size = 88.dp,
             )
@@ -75,8 +78,8 @@ fun ProfileSetupScreen(
                 value = state.displayName,
                 onValueChange = viewModel::updateName,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Display name") },
-                placeholder = { Text("How people will see you") },
+                label = { Text(stringResource(R.string.display_name)) },
+                placeholder = { Text(stringResource(R.string.profile_name_placeholder)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
             )
@@ -85,14 +88,14 @@ fun ProfileSetupScreen(
                 value = state.avatarUrl,
                 onValueChange = viewModel::updateAvatar,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Profile photo URL (optional)") },
-                placeholder = { Text("https://…") },
+                label = { Text(stringResource(R.string.profile_avatar_url_label)) },
+                placeholder = { Text(stringResource(R.string.profile_avatar_url_placeholder)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
             )
 
             Text(
-                text = "Avatar upload and crop arrive with the media phase. A direct image URL is supported today.",
+                text = stringResource(R.string.profile_avatar_note),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -104,7 +107,7 @@ fun ProfileSetupScreen(
                 enabled = !state.saving && state.displayName.trim().length >= 2,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Teal,
@@ -112,7 +115,7 @@ fun ProfileSetupScreen(
                 ),
             ) {
                 Text(
-                    text = if (state.saving) "Saving…" else "Save profile",
+                    text = if (state.saving) stringResource(R.string.profile_saving) else stringResource(R.string.save_profile),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )

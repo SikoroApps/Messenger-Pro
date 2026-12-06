@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -36,12 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import com.sikoro.messengerpro.R
 import com.sikoro.messengerpro.ui.AuthStage
 import com.sikoro.messengerpro.ui.AuthUiState
 import com.sikoro.messengerpro.ui.components.AppBackground
@@ -127,26 +130,26 @@ private fun PhoneEntryScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
             BrandMark(size = 62.dp)
             Text(
-                text = "Enter your phone number",
+                text = stringResource(R.string.enter_phone_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Messenger Pro uses your phone number as your identity. We will send a real one-time code by SMS.",
+                text = stringResource(R.string.enter_phone_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Country",
+                    text = stringResource(R.string.country),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -154,14 +157,14 @@ private fun PhoneEntryScreen(
                     onClick = { countryMenuOpen = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp),
+                        .heightIn(min = 54.dp),
                     shape = RoundedCornerShape(14.dp),
                 ) {
                     Text(
-                        text = "${state.country.flag}  ${state.country.name}  (+${state.country.dialCode})",
+                        text = stringResource(R.string.country_format, state.country.flag, state.country.name, state.country.dialCode),
                         modifier = Modifier.weight(1f),
                     )
-                    Icon(Icons.Rounded.ExpandMore, contentDescription = "Choose country")
+                    Icon(Icons.Rounded.ExpandMore, contentDescription = stringResource(R.string.choose_country))
                 }
                 DropdownMenu(
                     expanded = countryMenuOpen,
@@ -170,7 +173,7 @@ private fun PhoneEntryScreen(
                     supportedCountries.forEach { country ->
                         DropdownMenuItem(
                             text = {
-                                Text("${country.flag}  ${country.name}  (+${country.dialCode})")
+                                Text(stringResource(R.string.country_format, country.flag, country.name, country.dialCode))
                             },
                             onClick = {
                                 onSelectCountry(country)
@@ -185,7 +188,7 @@ private fun PhoneEntryScreen(
                 value = state.rawPhone,
                 onValueChange = onPhoneChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Phone number") },
+                label = { Text(stringResource(R.string.phone_number)) },
                 prefix = { Text("+${state.country.dialCode} ") },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
@@ -202,7 +205,7 @@ private fun PhoneEntryScreen(
             ErrorBanner(message = state.error, onDismiss = onClearError)
 
             Text(
-                text = "Standard SMS rates may apply. If delivery fails, you can request another code.",
+                text = stringResource(R.string.sms_rates),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -213,7 +216,7 @@ private fun PhoneEntryScreen(
                 enabled = state.canSend && !state.loading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Teal,
@@ -221,7 +224,7 @@ private fun PhoneEntryScreen(
                 ),
             ) {
                 Text(
-                    text = if (state.loading) "Sending code…" else "Send verification code",
+                    text = if (state.loading) stringResource(R.string.sending_code) else stringResource(R.string.send_verification_code),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -252,19 +255,19 @@ private fun OtpScreen(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
 
             BrandMark(size = 62.dp)
             Text(
-                text = "Check your messages",
+                text = stringResource(R.string.check_messages_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "Enter the six-digit code sent to ${state.e164Phone}.",
+                text = stringResource(R.string.otp_sent_to, state.e164Phone),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -273,7 +276,7 @@ private fun OtpScreen(
                 value = state.otp,
                 onValueChange = onOtpChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Verification code") },
+                label = { Text(stringResource(R.string.verification_code)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 keyboardOptions = KeyboardOptions(
@@ -290,7 +293,7 @@ private fun OtpScreen(
                 enabled = state.canVerify,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .heightIn(min = 56.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Teal,
@@ -298,7 +301,7 @@ private fun OtpScreen(
                 ),
             ) {
                 Text(
-                    text = if (state.loading) "Verifying…" else "Verify code",
+                    text = if (state.loading) stringResource(R.string.verifying) else stringResource(R.string.verify_code),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -309,19 +312,23 @@ private fun OtpScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onResend, enabled = state.resendSeconds == 0 && !state.loading) {
+                TextButton(
+                    onClick = onResend,
+                    enabled = state.resendSeconds == 0 && !state.loading,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     Text(
                         if (state.resendSeconds > 0) {
-                            "Resend in ${state.resendSeconds}s"
+                            stringResource(R.string.resend_in, state.resendSeconds)
                         } else {
-                            "Resend code"
+                            stringResource(R.string.resend_code)
                         },
                     )
                 }
             }
 
             Text(
-                text = "Wrong number? Go back and change it. Codes expire and are rate-limited by the auth provider.",
+                text = stringResource(R.string.otp_wrong_number),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

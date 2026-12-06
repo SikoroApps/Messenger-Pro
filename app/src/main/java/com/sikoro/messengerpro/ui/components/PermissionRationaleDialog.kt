@@ -12,7 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.sikoro.messengerpro.R
 import com.sikoro.messengerpro.util.PermissionRationales
 
 /** MP-0004: user-visible explanation for every sensitive permission the app declares. */
@@ -20,7 +22,7 @@ import com.sikoro.messengerpro.util.PermissionRationales
 fun PermissionRationaleDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Why we ask for permissions") },
+        title = { Text(stringResource(R.string.permission_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
@@ -43,7 +45,7 @@ fun PermissionRationaleDialog(onDismiss: () -> Unit) {
                     }
                 }
                 Text(
-                    text = "Permissions are requested only when you start the matching action, and you can revoke them in Android settings.",
+                    text = stringResource(R.string.permission_dialog_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -51,8 +53,11 @@ fun PermissionRationaleDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Got it")
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.permission_dialog_dismiss))
             }
         },
     )

@@ -1,5 +1,6 @@
 package com.sikoro.messengerpro.data
 
+import com.sikoro.messengerpro.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -46,24 +47,32 @@ class OnboardingSyncPolicyTest {
         val state = OnboardingSyncPolicy.afterFailure(OnboardingFailures.validation(), queueOffline = true)
         assertTrue(state is OnboardingSyncState.Failed)
         assertFalse((state as OnboardingSyncState.Failed).retryable)
-        assertEquals("Dismiss", OnboardingSyncPolicy.retryLabel(state))
+        assertEquals(R.string.onboarding_dismiss, OnboardingSyncPolicy.retryLabelRes(state))
     }
 
     @Test fun `status messages hide healthy states and explain unhealthy ones`() {
-        assertNull(OnboardingSyncPolicy.statusMessage(OnboardingSyncState.LocalOnly))
-        assertNull(OnboardingSyncPolicy.statusMessage(OnboardingSyncState.Synced))
-        assertTrue(OnboardingSyncPolicy.statusMessage(OnboardingSyncState.Syncing)!!.isNotBlank())
-        assertTrue(OnboardingSyncPolicy.statusMessage(OnboardingSyncState.Queued())!!.isNotBlank())
-        assertTrue(
-            OnboardingSyncPolicy.statusMessage(OnboardingSyncState.Failed("boom", retryable = true))!!.isNotBlank(),
+        assertNull(OnboardingSyncPolicy.statusMessageRes(OnboardingSyncState.LocalOnly))
+        assertNull(OnboardingSyncPolicy.statusMessageRes(OnboardingSyncState.Synced))
+        assertEquals(
+            R.string.onboarding_syncing,
+            OnboardingSyncPolicy.statusMessageRes(OnboardingSyncState.Syncing),
         )
+        assertEquals(
+            R.string.onboarding_offline_message,
+            OnboardingSyncPolicy.statusMessageRes(OnboardingSyncState.Queued()),
+        )
+        // Failure detail is carried by the state's specific message, not a shared resource.
+        assertNull(OnboardingSyncPolicy.statusMessageRes(OnboardingSyncState.Failed("boom", retryable = true)))
     }
 
     @Test fun `retry labels match the state`() {
-        assertEquals("Retry now", OnboardingSyncPolicy.retryLabel(OnboardingSyncState.Queued()))
-        assertEquals("Retry", OnboardingSyncPolicy.retryLabel(OnboardingSyncState.Failed("boom", true)))
-        assertNull(OnboardingSyncPolicy.retryLabel(OnboardingSyncState.Synced))
-        assertNull(OnboardingSyncPolicy.retryLabel(OnboardingSyncState.LocalOnly))
+        assertEquals(R.string.onboarding_retry_now, OnboardingSyncPolicy.retryLabelRes(OnboardingSyncState.Queued()))
+        assertEquals(
+            R.string.onboarding_retry,
+            OnboardingSyncPolicy.retryLabelRes(OnboardingSyncState.Failed("boom", true)),
+        )
+        assertNull(OnboardingSyncPolicy.retryLabelRes(OnboardingSyncState.Synced))
+        assertNull(OnboardingSyncPolicy.retryLabelRes(OnboardingSyncState.LocalOnly))
     }
 
     @Test fun `busy state is only syncing`() {

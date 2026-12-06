@@ -3,7 +3,8 @@
     <string name="app_tagline">Private conversations. Intelligent assistance.</string>
     <string name="continue_with_phone">Continue with phone</string>
     <string name="phone_number">Phone number</string>
-    <string name="send_code">Send verification code</string>
+    <string name="send_verification_code">Send verification code</string>
+    <string name="verification_code">Verification code</string>
     <string name="verify_code">Verify code</string>
     <string name="resend_code">Resend code</string>
     <string name="display_name">Display name</string>
@@ -22,4 +23,47 @@
     <string name="configuration_body">Add SUPABASE_URL and SUPABASE_ANON_KEY as Gradle properties or build environment variables, run the Supabase migrations, then rebuild. No demo data or fake sign-in is used.</string>
     <string name="planned_title">Planned capability</string>
     <string name="planned_body">This phase is defined in the catalogue and has not been implemented yet. It will only be marked complete after real tests pass.</string>
+
+    <!-- MP-0008 welcome/auth/onboarding accessibility and localization -->
+    <string name="welcome_brand">Messenger Pro</string>
+    <string name="welcome_tagline">Private by design</string>
+    <string name="welcome_headline">Conversations that feel close.\nIntelligence that feels personal.</string>
+    <string name="welcome_body">Phone-first messaging with a real backend, honest delivery states and a built-in AI workspace.</string>
+    <string name="welcome_feature_1">Phone-number identity and private threads</string>
+    <string name="welcome_feature_2">Real-time messages and presence</string>
+    <string name="welcome_feature_3">AI assistant, model fallback and AI Studio</string>
+    <string name="welcome_legal">By continuing you agree to the privacy and acceptable-use policies. This build only signs in real accounts through Supabase.</string>
+    <string name="back">Back</string>
+    <string name="enter_phone_title">Enter your phone number</string>
+    <string name="enter_phone_body">Messenger Pro uses your phone number as your identity. We will send a real one-time code by SMS.</string>
+    <string name="country">Country</string>
+    <string name="choose_country">Choose country</string>
+    <string name="country_format">%1$s  %2$s  (+%3$s)</string>
+    <string name="sms_rates">Standard SMS rates may apply. If delivery fails, you can request another code.</string>
+    <string name="sending_code">Sending code…</string>
+    <string name="check_messages_title">Check your messages</string>
+    <string name="otp_sent_to">Enter the six-digit code sent to %1$s.</string>
+    <string name="verifying">Verifying…</string>
+    <string name="resend_in">Resend in %1$ds</string>
+    <string name="otp_wrong_number">Wrong number? Go back and change it. Codes expire and are rate-limited by the auth provider.</string>
+    <string name="permission_dialog_title">Why we ask for permissions</string>
+    <string name="permission_dialog_dismiss">Got it</string>
+    <string name="permission_dialog_note">Permissions are requested only when you start the matching action, and you can revoke them in Android settings.</string>
+    <string name="onboarding_syncing">Saving your onboarding state…</string>
+    <string name="onboarding_nothing_completed">Nothing is shown as complete until the server confirms it.</string>
+    <string name="onboarding_retry_now">Retry now</string>
+    <string name="onboarding_retry">Retry</string>
+    <string name="onboarding_dismiss">Dismiss</string>
+    <string name="onboarding_offline_message">Saved on this device. We\'ll finish syncing your onboarding when you\'re back online.</string>
+    <string name="onboarding_empty_guidance">No account is signed in yet. Continue with your phone number to create your private profile and sync your welcome progress.</string>
+    <string name="dismiss_error">Dismiss error</string>
+    <string name="profile_create_title">Create your profile</string>
+    <string name="profile_phone_fallback">Your verified phone number</string>
+    <string name="profile_avatar_fallback">You</string>
+    <string name="profile_name_placeholder">How people will see you</string>
+    <string name="profile_avatar_url_label">Profile photo URL (optional)</string>
+    <string name="profile_avatar_url_placeholder">https://…</string>
+    <string name="profile_avatar_note">Avatar upload and crop arrive with the media phase. A direct image URL is supported today.</string>
+    <string name="profile_saving">Saving…</string>
+    <string name="profile_photo_description">%1$s profile photo</string>
 </resources>

@@ -1,5 +1,8 @@
 package com.sikoro.messengerpro.data
 
+import androidx.annotation.StringRes
+import com.sikoro.messengerpro.R
+
 /**
  * MP-0006: observable onboarding sync states so every failure path has a specific
  * message and a retry/repair action, and queued offline work is never shown as
@@ -20,10 +23,9 @@ sealed interface OnboardingSyncState {
 }
 
 object OnboardingSyncPolicy {
+    /** Non-UI fallback carried by [OnboardingSyncState.Queued]; the banner renders a localized resource. */
     const val OFFLINE_MESSAGE =
         "Saved on this device. We'll finish syncing your onboarding when you're back online."
-    const val EMPTY_GUIDANCE =
-        "No account is signed in yet. Continue with your phone number to create your private profile and sync your welcome progress."
 
     private val OFFLINE_KINDS = setOf(OnboardingFailureKind.NETWORK, OnboardingFailureKind.TIMEOUT)
 
@@ -51,18 +53,22 @@ object OnboardingSyncPolicy {
             OnboardingSyncState.Failed(failure.userMessage, failure.retryable)
         }
 
-    /** Message for an inline banner; `null` means nothing worth interrupting the user. */
-    fun statusMessage(state: OnboardingSyncState): String? = when (state) {
+    /** Resource for an inline banner message; `null` means nothing worth interrupting the user. */
+    @StringRes
+    fun statusMessageRes(state: OnboardingSyncState): Int? = when (state) {
         OnboardingSyncState.LocalOnly -> null
-        OnboardingSyncState.Syncing -> "Saving your onboarding state…"
+        OnboardingSyncState.Syncing -> R.string.onboarding_syncing
         OnboardingSyncState.Synced -> null
-        is OnboardingSyncState.Queued -> state.message
-        is OnboardingSyncState.Failed -> state.message
+        is OnboardingSyncState.Queued -> R.string.onboarding_offline_message
+        // Failed carries a specific message from the failure classification.
+        is OnboardingSyncState.Failed -> null
     }
 
-    fun retryLabel(state: OnboardingSyncState): String? = when (state) {
-        is OnboardingSyncState.Queued -> "Retry now"
-        is OnboardingSyncState.Failed -> if (state.retryable) "Retry" else "Dismiss"
+    @StringRes
+    fun retryLabelRes(state: OnboardingSyncState): Int? = when (state) {
+        is OnboardingSyncState.Queued -> R.string.onboarding_retry_now
+        is OnboardingSyncState.Failed ->
+            if (state.retryable) R.string.onboarding_retry else R.string.onboarding_dismiss
         else -> null
     }
 

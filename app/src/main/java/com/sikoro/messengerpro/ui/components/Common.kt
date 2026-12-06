@@ -26,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.sikoro.messengerpro.R
 import com.sikoro.messengerpro.data.GENERIC_ERROR
 import com.sikoro.messengerpro.ui.theme.DeepOcean
 import com.sikoro.messengerpro.ui.theme.Emerald
@@ -108,7 +110,7 @@ fun ErrorBanner(
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
-                    contentDescription = "Dismiss error",
+                    contentDescription = stringResource(R.string.dismiss_error),
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
@@ -131,7 +133,7 @@ fun Avatar(
     if (!url.isNullOrBlank()) {
         AsyncImage(
             model = url,
-            contentDescription = "$name profile photo",
+            contentDescription = stringResource(R.string.profile_photo_description, name),
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape),

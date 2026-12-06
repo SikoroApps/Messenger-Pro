@@ -530,6 +530,22 @@ const statusOverrides = {
       "https://github.com/SikoroApps/Messenger-Pro/actions/runs/47679764507",
     ],
   },
+  "MP-0008": {
+    status: "IMPLEMENTED",
+    testStatus: "NOT RUN",
+    evidence: [
+      "app/src/main/java/com/sikoro/messengerpro/ui/screens/WelcomeScreen.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/screens/AuthScreens.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/screens/ProfileSetupScreen.kt",
+      "app/src/main/java/com/sikoro/messengerpro/MessengerProApp.kt",
+      "app/src/main/java/com/sikoro/messengerpro/data/OnboardingSyncState.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/components/OnboardingSyncBanner.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/components/PermissionRationaleDialog.kt",
+      "app/src/main/java/com/sikoro/messengerpro/ui/components/Common.kt",
+      "app/src/main/res/values/strings.xml",
+      "app/src/test/java/com/sikoro/messengerpro/data/OnboardingSyncPolicyTest.kt",
+    ],
+  },
   "MP-0011": {
     status: "IMPLEMENTED",
     testStatus: "NOT RUN",
