@@ -23,17 +23,27 @@ Last updated: 2026-12-06
 
 | Status | Count |
 | --- | ---: |
-| `PLANNED` | 964 |
+| `PLANNED` | 963 |
 | `IN PROGRESS` | 2 |
 | `IMPLEMENTED` | 31 |
-| `TESTED` | 3 |
+| `TESTED` | 4 |
 | `VERIFIED` | 0 |
 | `LIVE` | 0 |
 | `VERIFIED LIVE` | 0 |
 
-Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **966**. Not-fully-tested count = **997** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
+Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained; no feature is `VERIFIED`, `LIVE`, or `VERIFIED LIVE`. `IMPLEMENTED` is not `TESTED`. `TESTED` is not live/end-to-end `VERIFIED`. Not-implemented count = `PLANNED` + `IN PROGRESS` = **965**. Not-fully-tested count = **996** (everything not `TESTED`/`VERIFIED`/`LIVE`/`VERIFIED LIVE`).
 
 ## Feature IDs completed/advanced in this session
+
+- **MP-0002** — Brand and welcome experience — Data model and persistence → `TESTED` / `PASSED`, not live-verified.
+  - `OnboardingState` / `OnboardingStateInput` model: ownership (`user_id`), `welcome_seen`, `welcome_seen_at`, `entry_point`, `navigation_route`, `lifecycle` (`active`/`completed`/`deleted`), `created_at`, `updated_at`
+  - `OnboardingStateValidation`: required owner, bounded entry point (120) / route (240), control-character rejection, lifecycle allow-list, normalization
+  - `OnboardingRepository`: user-owned PostgREST select/upsert/delete; validation before write; no fake success
+  - `EncryptedOnboardingStateStore`: Android Keystore + `EncryptedSharedPreferences`, JSON with `ignoreUnknownKeys` + defaults for upgrade compatibility; safe in-memory fallback instead of plaintext
+  - `OnboardingViewModel`: records first-run welcome locally before auth; merges once into `public.onboarding_state` after sign-in; marks `completed` after profile setup; retention/deletion via `clear`
+  - Welcome/auth flow now uses persisted state: returning users skip the intro and go to phone entry
+  - `supabase/migrations/20261206000300_onboarding_state.sql`: idempotent table + explicit nullability/defaults + indexes on `welcome_seen`, `lifecycle`, `updated_at` + `updated_at` trigger + least-privilege RLS (select/insert/update/delete own row only)
+  - `OnboardingStateValidationTest`: 9 JVM cases; CI run **47672774734** green; migration and live remote merge are **not** claimed live-applied
 
 - **MP-0125** — Message composition — Input validation and edge cases → `TESTED` / `PASSED`, not live-verified.
   - `MessageValidation` (trim, reject empty/whitespace, max 10,000 Unicode code points, reject unsupported controls, bound/validate `client_id`)
@@ -44,18 +54,28 @@ Notes: repository validator's historical `VERIFIED LIVE` vocabulary is retained;
 ## Files and migrations changed in this session
 
 Application/code:
+- `app/src/main/java/com/sikoro/messengerpro/data/OnboardingState.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/data/OnboardingRepository.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/data/OnboardingStateStore.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/ui/OnboardingViewModel.kt` (new)
+- `app/src/main/java/com/sikoro/messengerpro/MessengerProApplication.kt`
+- `app/src/main/java/com/sikoro/messengerpro/MessengerProApp.kt`
+- `app/src/main/java/com/sikoro/messengerpro/ui/screens/AuthScreens.kt`
 - `app/src/main/java/com/sikoro/messengerpro/util/MessageValidation.kt` (new)
 - `app/src/main/java/com/sikoro/messengerpro/ui/ChatViewModel.kt`
 - `app/src/main/java/com/sikoro/messengerpro/data/ChatRepository.kt`
+- `app/build.gradle.kts` (`androidx.security:security-crypto:1.0.0`)
 
 Tests:
+- `app/src/test/java/com/sikoro/messengerpro/data/OnboardingStateValidationTest.kt` (new)
 - `app/src/test/java/com/sikoro/messengerpro/util/MessageValidationTest.kt` (new)
 
-Migration:
+Migrations:
 - `supabase/migrations/20261206000200_message_validation.sql` (new)
+- `supabase/migrations/20261206000300_onboarding_state.sql` (new)
 
 Catalogue/tracker/docs:
-- `tools/generate-catalogue.mjs` (`MP-0125` override only; no acceptance edits)
+- `tools/generate-catalogue.mjs` (`MP-0002` + `MP-0125` overrides only; no acceptance edits)
 - `tools/audit-incomplete.mjs` (new)
 - `docs/feature-catalogue.json`, `docs/FEATURES.md`, `docs/INCOMPLETE_FEATURES.md` (generated)
 - `docs/STATUS.md`, `docs/PROGRESS.md`, `README.md`
@@ -68,43 +88,42 @@ CI:
 | Check | Result |
 | --- | --- |
 | `node tools/validate-catalogue.mjs` | PASS: 1000 features, 10 phases, 100 categories |
-| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=31, IN PROGRESS=2, PLANNED=964, TESTED=3` |
-| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 966 not implemented; 997 not fully tested |
+| `node tools/generate-catalogue.mjs && node tools/validate-catalogue.mjs` | PASS; counts `IMPLEMENTED=31, IN PROGRESS=2, PLANNED=963, TESTED=4` |
+| `node tools/audit-incomplete.mjs` | PASS; `docs/INCOMPLETE_FEATURES.md` generated; 965 not implemented; 996 not fully tested |
 | `git diff --check` | PASS |
 | secret scan (no printing secret values) | PASS; no credentials committed |
-| GitHub Actions `testDebugUnitTest` | PASS in run **47661742189**; **41 JVM cases across 4 classes** |
-| GitHub Actions `assembleDebug` | PASS in run **47661742189**; `messenger-pro-debug-apk` artifact produced |
-| GitHub Actions catalogue validation | PASS in run **47661742189** |
+| GitHub Actions `testDebugUnitTest` | PASS in run **47672774734**; **50 JVM cases across 5 classes** |
+| GitHub Actions `assembleDebug` | PASS in run **47672774734**; `messenger-pro-debug-apk` artifact produced |
+| GitHub Actions catalogue validation | PASS in run **47672774734** |
 | Live Supabase migration apply / RLS denial / realtime / SMS OTP / AI provider | NOT RUN |
 
 ## GitHub Actions workflow/run status
 
 - Workflow `.github/workflows/android.yml`, jobs `Feature catalogue validation` + `Unit tests and debug APK`
-- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189
+- Latest **verified code run**: `completed/success` — https://github.com/SikoroApps/Messenger-Pro/actions/runs/47672774734
   - catalogue validation ✓
-  - `testDebugUnitTest` ✓ (41 tests)
+  - `testDebugUnitTest` ✓ (50 tests)
   - `assembleDebug` ✓
-  - `messenger-pro-unit-test-report` ✓
-  - `messenger-pro-debug-apk` ✓ (21,243,591 bytes; `sha256:636af12cb265c8e0e06a9131ad9802a2901169ae2f151557b4db4ff2219af1bb`)
-- A docs/catalogue-only push created **completed/success** run **47662312164** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47662312164); code test evidence for MP-0125 remains run **47661742189**. Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
+  - `messenger-pro-unit-test-report` ✓ (17,654 bytes; `sha256:4168af2a3756c690d85a225fbb63d13a7033ddb5b769f2d395f51069bed3b0c2`)
+  - `messenger-pro-debug-apk` ✓ (21,803,794 bytes; `sha256:76053d812ff8282b4d81e0b5a8a073f0f3bf7f46d3edd69585b089db90f21419`)
+- Earlier MP-0125 code evidence: run **47661742189** (https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)
+- Do not infer success from this doc; check `gh run list -R SikoroApps/Messenger-Pro`.
 - No `VERIFIED`, `LIVE`, or `VERIFIED LIVE` claims
 
 ## Remaining blockers
 
-- No Supabase project URL + anon key in env/Gradle; no `supabase link`; migration `20261206000100_init.sql` + `20261206000200_message_validation.sql` not applied to a live project in this session
+- No Supabase project URL + anon key in env/Gradle; no `supabase link`; migrations `20261206000100_init.sql`, `20261206000200_message_validation.sql` and `20261206000300_onboarding_state.sql` not applied to a live project in this session
 - No SMS provider credentials configured in Supabase Auth; real SMS OTP not exercised; no service-role key used by app
 - No AI provider keys authorized; AI router returns honest 503; 20 slots seeded disabled/unverified; no paid provider activation
 - No TURN/STUN/WebRTC live calling infrastructure or credentials
 - No physical Android device / instrumented Compose UI tests / two-account RLS + realtime + deployed-service evidence
 - No release signing / store delivery; Android 8+ is `minSdk=26`, but ARMv7/ARM64 runtime not separately verified; no E2E encryption claim
-- 966 features not implemented; 997 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
+- 965 features not implemented; 996 not fully tested; exact `PLANNED`/`IN PROGRESS` list in `docs/INCOMPLETE_FEATURES.md`
 
 ## Next feature ID and next implementation task
 
-**Next incomplete (not implemented), dependency order: `MP-0002`.**
+**Next incomplete (not implemented), dependency order: `MP-0003`.**
 
-`MP-0002` — *Brand and welcome experience — Data model and persistence* (depends on `MP-0001`, already `IMPLEMENTED`).
+`MP-0003` — *Brand and welcome experience — Backend contract and integration* (depends on `MP-0002`, now `TESTED`).
 
-Next task when safe/approved: implement onboarding-state persistence for welcome/entry-point state. Preserve `MP-0001` welcome UI and `profiles.onboarding_complete`; add an idempotent migration + RLS for a user-owned onboarding-state model (ownership, timestamps, lifecycle state, entry point/route, retention/deletion); add repository + local encrypted cache where offline access is required; preserve app-upgrade compatibility; add unit/integration tests; update only `MP-0002` with real CI evidence. Do not claim `VERIFIED`/`LIVE` without a configured Supabase project and real evidence.
-
-**Separate next ready validation candidate already in list:** `MP-0127` — message composition realtime (`MP-0126` `IMPLEMENTED`); not the immediate next by global dependency order.
+Next task: harden the onboarding backend contract — explicit timeout/error mapping for non-2xx and malformed payloads, idempotent retry behavior (no duplicate onboarding rows), observable failure state in `OnboardingViewModel`, and unit tests for the pure error/merge decisions. Do not claim `VERIFIED`/`LIVE` without a configured Supabase project and real evidence.

@@ -11,12 +11,12 @@ This is the honest state of the repository. It is intentionally narrower than th
 | Catalogue features | 1,000 |
 | `IMPLEMENTED` | 31 |
 | `IN PROGRESS` | 2 |
-| `PLANNED` | 964 |
-| `TESTED` | 3 |
+| `PLANNED` | 963 |
+| `TESTED` | 4 |
 | `VERIFIED LIVE` | 0 |
-| Unit tests written | 41 JVM test cases across 4 test classes |
-| Unit tests passed in CI | Yes — [run 47661742189](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189) |
-| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,240,951 bytes, `sha256:e7aaa86899d08c07762bbd011ecd4d3e3f91473da51fc6ed121209ad0ce9885a` |
+| Unit tests written | 50 JVM test cases across 5 test classes |
+| Unit tests passed in CI | Yes — [run 47672774734](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47672774734) |
+| Debug APK built in CI | Yes — `messenger-pro-debug-apk`, 21,803,794 bytes, `sha256:76053d812ff8282b4d81e0b5a8a073f0f3bf7f46d3edd69585b089db90f21419` |
 | Real Supabase project exercised | No |
 | Real SMS OTP exercised | No |
 | Real AI provider exercised | No |
@@ -27,7 +27,8 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 
 | Capability | Implementation | Automated test | Live verification | Evidence |
 | --- | --- | --- | --- | --- |
-| Welcome/entry UI | Done | None | No | `ui/screens/WelcomeScreen.kt`, `MessengerProApp.kt` |
+| Welcome/entry UI | Done | JVM tests pass in CI | No | `ui/screens/WelcomeScreen.kt`, `MessengerProApp.kt`, run 47672774734 |
+| Onboarding state persistence | Done (device cache + remote row) | JVM tests pass in CI | No | `data/Onboarding*.kt`, `ui/OnboardingViewModel.kt`, migration `20261206000300_onboarding_state.sql`, run 47672774734 |
 | Configuration guard | Done | None | No | `data/SupabaseProvider.kt`, `ui/screens/ConfigurationScreen.kt` |
 | Country picker | Done (41 countries) | None | No | `util/Countries.kt`, `AuthScreens.kt` |
 | Phone normalization | Done | JVM tests pass in CI | No | `util/PhoneNumbers.kt`, `PhoneNumbersTest.kt`, run 47645539497 |
@@ -43,7 +44,7 @@ The catalogue remains the authoritative per-feature registry: [`feature-catalogu
 | Sign out | Done | None | No | `AuthRepository.signOut`, `RootViewModel` |
 | RLS schema | Done | None | No | migration SQL |
 | AI router function | Done, unconfigured | None | No | `supabase/functions/ai-router/index.ts` |
-| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47661742189, `messenger-pro-debug-apk` + test report |
+| GitHub Actions build | Done | Green CI | Pending | `.github/workflows/android.yml`, run 47672774734, `messenger-pro-debug-apk` + test report |
 
 ## What is not implemented
 
@@ -72,6 +73,8 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### Marked `TESTED`
 
+- MP-0002 — onboarding-state data model and persistence; `OnboardingStateValidationTest.kt` passes in CI ([run 47672774734](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47672774734)). Covers validation, encrypted-cache-compatible JSON and in-memory store; the `onboarding_state` migration and live remote merge are **not** claimed live-applied.
+
 - MP-0125 — message composition validation; `MessageValidationTest.kt` passes in CI ([run 47661742189](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47661742189)); added `messages` checks are not claimed live-applied.
 
 - MP-0025 — phone-number validation; `PhoneNumbersTest.kt` passes in CI ([run 47645539497](https://github.com/SikoroApps/Messenger-Pro/actions/runs/47645539497)). Unit-level boundary coverage; live SMS/Supabase validation is not claimed.
@@ -84,7 +87,7 @@ MP-0001, MP-0011, MP-0021, MP-0023, MP-0031, MP-0033, MP-0041, MP-0043, MP-0045,
 
 ### About `TESTED`
 
-`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migration added but not claimed applied to a live project.
+`TESTED` means the recorded automated tests pass in the linked CI run. It is not `VERIFIED LIVE`: no configured Supabase service has been exercised. MP-0002, MP-0025, MP-0026 and MP-0125 are limited to unit-level coverage of the listed code; SQL migrations added but not claimed applied to a live project.
 
 ### Why nothing is `VERIFIED LIVE`
 
